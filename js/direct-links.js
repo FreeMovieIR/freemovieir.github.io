@@ -202,22 +202,25 @@
             </a>`;
     }
 
-    // One download link: quality first (LTR), size beside it, action icon at the end.
+    // One download card: quality badge, quality name over size, then the download affordance.
     function linkChip({ quality, hint, url, size, label }, reportUrl, what) {
-        const head = quality || label || 'دانلود';
+        const badge = quality || '';
+        const name = hint || (badge ? '' : (label || 'دانلود'));
         return `
             <div class="mj-link">
                 <a class="mj-dl" href="${esc(url)}" rel="nofollow noopener noreferrer" target="_blank">
-                    <span class="mj-q" dir="ltr"${hint ? ` title="${esc(hint)}"` : ''}>${esc(head)}</span>
-                    <span class="mj-body">
-                        ${hint ? `<span class="mj-hint">${esc(hint)}</span>` : ''}
+                    ${badge ? `<span class="mj-badge" dir="ltr">${esc(badge)}</span>` : ''}
+                    <span class="mj-meta">
+                        ${name ? `<span class="mj-name">${esc(name)}</span>` : ''}
                         ${size ? `<span class="mj-size" dir="ltr">${esc(size)}</span>` : ''}
                     </span>
-                    <svg class="mj-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
-                    </svg>
+                    <span class="mj-cta" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" focusable="false">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
+                        </svg>
+                    </span>
                 </a>
                 ${reportButton(reportUrl, what)}
             </div>`;
