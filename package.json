@@ -23,7 +23,8 @@
     "pages:preview": "http-server dist -p 8081 -a 127.0.0.1 -c-1",
     "functions:test": "node --test functions/test/*.test.js",
     "media-gateway:test": "node --test services/media-gateway/tests/**/*.test.js",
-    "media-gateway:docker:build": "docker build -t freemovieir-media-gateway:local services/media-gateway"
+    "media-gateway:docker:build": "docker build -t freemovieir-media-gateway:local services/media-gateway",
+    "test:site": "node --test tests/site/*.test.js"
   },
   "dependencies": {
     "@mediabunny/ac3": "1.52.3",

@@ -1,59 +1,40 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- متا تگ‌های اصلی سئو -->
     <title id="meta-title">جزئیات فیلم - فیری مووی</title>
-    <meta name="description" content="فیری مووی - اطلاعات جدیدترین فیلم‌ها و سریال‌های پرطرفدار را ببینید و از لینک‌های دانلود الماس مووی استفاده کنید;">
+    <meta name="description" content="فیری مووی - اطلاعات جدیدترین فیلم‌ها و سریال‌های پرطرفدار را ببینید و از لینک‌های دانلود الماس مووی استفاده کنید.">
     <meta name="keywords" content="فیری مووی, دانلود فیلم, سریال پرطرفدار, اطلاعات فیلم, الماس مووی">
     <meta name="robots" content="index, follow">
     <meta name="author" content="تیم فیری مووی">
-    <link rel="canonical" href="https://freemovieir.github.io/">
-    <meta property="og:title" content="فیری مووی - صفحه اصلی">
-    <meta property="og:description" content="اطلاعات جدیدترین فیلم‌ها و سریال‌ها را در فیری مووی ببینید;">
+    <link rel="canonical" href="https://freemovieir.github.io/movie/">
+    <meta property="og:title" content="جزئیات فیلم - فیری مووی">
+    <meta property="og:description" content="اطلاعات جدیدترین فیلم‌ها و سریال‌ها را در فیری مووی ببینید.">
     <meta property="og:image" content="https://freemovieir.github.io/images/tweet2.png">
-    <meta property="og:url" content="https://freemovieir.github.io/">
+    <meta property="og:url" content="https://freemovieir.github.io/movie/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="فیری مووی - صفحه اصلی">
+    <meta name="twitter:title" content="جزئیات فیلم - فیری مووی">
     <meta name="twitter:description" content="اطلاعات فیلم‌ها و سریال‌ها با لینک دانلود از الماس مووی;">
     <meta name="twitter:image" content="https://freemovieir.github.io/images/tweet2.png">
 
     <!-- لینک‌های CSS و فونت -->
     <link rel="stylesheet" href="/style.css">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/vazir-font@30.1.0/dist/font-face.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="icon" href="/fav/favicon.ico" type="favicon/ico">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="icon" href="/fav/favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="/fav/site.webmanifest">
+    <meta name="theme-color" content="#0f172a">
     <script src="/analytics.js"></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="7978c39a-bec9-49d3-976a-8362dc9dfea2"></script>
     <!-- داده‌های ساختاریافته (Structured Data) برای فیلم -->
-    <script type="application/ld+json" id="movie-schema">
-    {
-        "@context": "https://schema.org",
-        "@type": "Movie",
-        "name": "",
-        "description": "",
-        "genre": "",
-        "datePublished": "",
-        "image": "",
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "",
-            "bestRating": "10",
-            "ratingCount": "1"
-        },
-        "trailer": {
-            "@type": "VideoObject",
-            "embedUrl": ""
-        }
-    }
-    </script>
+    <script type="application/ld+json" id="movie-schema"></script>
 
     <style>
-        body { font-family: 'Vazir', sans-serif; direction: rtl; }
+        body { font-family: 'Vazirmatn', sans-serif; direction: rtl; }
         .bg-poster { background-size: cover; background-position: center; }
         /* انیمیشن کلی جعبه */
         .popcorn {
@@ -100,17 +81,17 @@
     <div id="general-error-message" class="container mx-auto my-4 p-4 bg-red-800 text-white rounded shadow-lg text-center hidden">
     </div>
     <!-- محتوای اصلی -->
-    <main class="container mx-auto flex-1 py-8 px-4" id="main-content-sections">
-        <article class="relative overflow-hidden rounded-2xl bg-gray-800/80 backdrop-blur-xl border border-gray-700/60 p-6 md:p-8 shadow-2xl">
+    <main class="detail-main flex-1" id="main-content-sections">
+        <article class="detail-card">
             <div class="flex flex-col md:flex-row gap-8 items-start">
                 <div class="w-full md:w-80 shrink-0">
-                    <img id="poster" src="https://freemovieir.github.io/images/default-freemovie-300.png" alt="پوستر فیلم" class="w-full aspect-[2/3] object-cover rounded-xl shadow-2xl border border-white/10" loading="lazy">
+                    <img id="poster" src="https://freemovieir.github.io/images/default-freemovie-300.png" alt="پوستر فیلم" class="detail-poster" loading="eager" decoding="async">
                 </div>
                 <div class="flex-1 w-full flex flex-col">
-                    <h1 id="title" class="text-2xl md:text-4xl font-black text-white leading-tight mb-2">عنوان فیلم</h1>
+                    <h1 id="title" class="detail-title">عنوان فیلم</h1>
                     <div id="imdb-link" class="mb-4"></div>
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-300 bg-gray-900/50 p-4 rounded-xl border border-gray-700/30 mb-6">
+                    <div class="detail-meta">
                         <p id="genre"><strong>ژانر:</strong> <span class="text-amber-400">اکشن، درام</span></p>
                         <p id="year"><strong>سال تولید:</strong> <span class="text-white">۲۰۲۳</span></p>
                         <p id="rating"><strong>امتیاز:</strong> <span class="text-amber-400 font-bold">۸.۵/۱۰</span></p>
@@ -123,22 +104,39 @@
 
                     <div class="mb-6">
                         <h3 class="text-base font-bold text-gray-200 mb-2">خلاصه داستان</h3>
-                        <p id="overview" class="text-gray-300 leading-relaxed text-sm md:text-base">خلاصه داستان فیلم اینجا قرار می‌گیرد.</p>
+                        <p id="overview" class="detail-overview">خلاصه داستان فیلم اینجا قرار می‌گیرد.</p>
                     </div>
 
-                    <div id="download-links" class="flex flex-col gap-3">
-                        <!-- لینک‌های دانلود -->
-                    </div>
-                    <div id="trailer-container" class="mt-6">
-                    </div>
                 </div>
             </div>
         </article>
+
+        <section class="detail-section" aria-labelledby="download-heading">
+            <h2 id="download-heading"><i class="fas fa-download" aria-hidden="true"></i> دانلود</h2>
+            <div id="download-links" class="flex flex-col gap-3"></div>
+        </section>
+
+        <section class="detail-section" id="providers-section" hidden>
+            <h2><i class="fas fa-play-circle" aria-hidden="true"></i> کجا قانونی ببینیم؟</h2>
+            <div id="watch-providers"></div>
+        </section>
+
+        <section class="detail-section" id="cast-section" hidden>
+            <h2><i class="fas fa-users" aria-hidden="true"></i> بازیگران</h2>
+            <div id="cast-row" class="cast-row"></div>
+        </section>
+
+        <section class="detail-section">
+            <h2><i class="fas fa-film" aria-hidden="true"></i> تریلر رسمی</h2>
+            <div id="trailer-container"></div>
+        </section>
     </main>
 
     <script src="../js/config.js"></script>
     <script src="../js/apiClient.js"></script>
     <script src="../js/watchlistStore.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/detailExtras.js"></script>
     <script src="../apiKeySwitcher.js"></script>
     <script>
         // تابع نمایش لودینگ
