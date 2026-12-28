@@ -197,17 +197,17 @@ function updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId, searchTit
 
     downloadLinksContainer.innerHTML = downloadHtml;
 
-    if (window.MovieJavan && searchTitle) {
+    if (window.DirectLinks && searchTitle) {
         const mjSlot = document.createElement('div');
         mjSlot.className = 'mt-4 text-center text-sm text-gray-400';
-        mjSlot.textContent = 'در حال بررسی لینک‌های مستقیم مووی‌جوان...';
+        mjSlot.textContent = 'در حال بررسی لینک‌های مستقیم...';
         downloadLinksContainer.appendChild(mjSlot);
 
-        window.MovieJavan.findDetail({ title: searchTitle, imdbId, type: 'tvseries', year })
-            .then(detail => window.MovieJavan.extractSeasons(detail))
+        window.DirectLinks.findDetail({ title: searchTitle, imdbId, type: 'tvseries', year })
+            .then(detail => window.DirectLinks.extractSeasons(detail))
             .then(seasons => {
                 if (seasons.length > 0) {
-                    mjSlot.outerHTML = window.MovieJavan.renderSeriesSection(seasons, { title: searchTitle, imdbId, tmdbId: seriesId });
+                    mjSlot.outerHTML = window.DirectLinks.renderSeriesSection(seasons, { title: searchTitle, imdbId, tmdbId: seriesId });
                 } else {
                     mjSlot.remove();
                 }

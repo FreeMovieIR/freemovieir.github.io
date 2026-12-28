@@ -458,14 +458,14 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
         </div>
     `;
 
-    // بررسی سلامت هر سرور به صورت موازی و جستجو در مووی‌جوان
-    const movieJavanPromise = window.MovieJavan
-        ? window.MovieJavan.findDetail({ title: titleEnglish || title, imdbId, type: 'movie', year })
-            .then(detail => window.MovieJavan.extractMovieLinks(detail))
+    // بررسی سلامت سرورها به صورت موازی و واکشی لینک‌های مستقیم
+    const directLinksPromise = window.DirectLinks
+        ? window.DirectLinks.findDetail({ title: titleEnglish || title, imdbId, type: 'movie', year })
+            .then(detail => window.DirectLinks.extractMovieLinks(detail))
             .catch(() => [])
         : Promise.resolve([]);
 
-    const [serverStatuses, movieJavanLinks] = await Promise.all([
+    const [serverStatuses, directLinks] = await Promise.all([
         Promise.all(
             servers.map(async (server) => {
                 const url = `${server.baseUrl}${downloadPath}`;
@@ -473,12 +473,12 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
                 return { ...server, url, alive };
             })
         ),
-        movieJavanPromise
+        directLinksPromise
     ]);
 
     const availableServers = serverStatuses.filter(s => s.alive);
-    const movieJavanHtml = window.MovieJavan
-        ? window.MovieJavan.renderMovieSection(movieJavanLinks, { title: titleEnglish || title, year, imdbId, tmdbId: movieId })
+    const directLinksHtml = window.DirectLinks
+        ? window.DirectLinks.renderMovieSection(directLinks, { title: titleEnglish || title, year, imdbId, tmdbId: movieId })
         : '';
 
     // رندر لینک‌ها فقط در صورتی که سرور زنده و سالم باشد
@@ -508,7 +508,7 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
                 </div>
             `;
         }).join('');
-    } else if (!movieJavanHtml) {
+    } else if (!directLinksHtml) {
         downloadLinksHtml = `
             <div class="w-full text-center py-3 px-4 bg-yellow-900/30 border border-yellow-700/50 rounded-xl text-yellow-200 text-sm">
                 <div class="font-medium mb-1">هنوز لینک دانلودی برای این فیلم بر روی سرورها قرار نگرفته است.</div>
@@ -517,7 +517,7 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
         `;
     }
 
-    downloadLinksHtml += movieJavanHtml;
+    downloadLinksHtml += directLinksHtml;
 
     downloadLinksHtml += `
         <a href="${subtitleLink}"

@@ -4,6 +4,9 @@
     const DETAIL_TTL_MS = 1000 * 60 * 30; // 30m (signed links expire ~4h)
     const SEARCH_TTL_MS = 1000 * 60 * 60 * 6; // 6h
 
+    // Plain words stripped from a source label before it is shown as a chip hint.
+    const LABEL_NOISE = /(دانلود|با\s*کیفیت|کیفیت|لینک|مستقیم|فیلم|سریال|قسمت|نسخه|کامل|\bdownload\b|\blink\b|moviejavan|مووی\s*جوان)/gi;
+
     function apiUrl(endpoint, extra) {
         return `${BASE}${endpoint}?api_secret_key=${KEY}&&version=4.5.0&&sp=1&&country=IR${extra ? `&&${extra}` : ''}`;
     }
@@ -42,6 +45,20 @@
         const mb = parseFloat(String(raw || '').replace(/[^\d.]/g, ''));
         if (!Number.isFinite(mb) || mb <= 0) return '';
         return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${Math.round(mb)} MB`;
+    }
+
+    // Pull the quality token out of a source label; everything else becomes a short hint.
+    function describeLabel(label) {
+        const text = cleanLabel(label);
+        const match = text.match(/(2160|1440|1080|720|480|360)\s*p/i);
+        const quality = match ? `${match[1]}p` : '';
+        const hint = text
+            .replace(/(2160|1440|1080|720|480|360)\s*p/gi, ' ')
+            .replace(LABEL_NOISE, ' ')
+            .replace(/[()\[\]«»|/\\-]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return { quality, hint };
     }
 
     async function fetchJson(url, cacheTtlMs) {
@@ -88,7 +105,7 @@
                     }
                 }
             } catch (err) {
-                console.warn('MovieJavan search failed:', err.message);
+                console.warn('direct-links search failed:', err.message);
             }
         }
 
@@ -116,7 +133,7 @@
                     }
                 }
             } catch (err) {
-                console.warn('MovieJavan detail failed:', item.videos_id, err.message);
+                console.warn('direct-links detail failed:', item.videos_id, err.message);
             }
         }
         return null;
@@ -133,14 +150,11 @@
         for (const entry of raw) {
             const url = safeUrl(entry.download_url || entry.file_url);
             if (!url || seen.has(url)) continue;
-            const label = cleanLabel(entry.label) || 'لینک دانلود';
+            const label = cleanLabel(entry.label);
             if (/تیزر|trailer/i.test(label) || /\/teaser\//i.test(url)) continue;
             seen.add(url);
-            out.push({
-                label,
-                url,
-                size: formatSize(entry.file_size)
-            });
+            const { quality, hint } = describeLabel(label);
+            out.push({ quality, hint, url, size: formatSize(entry.file_size) });
         }
         return out;
     }
@@ -175,49 +189,74 @@
         return `https://github.com/FreeMovieIR/freemovieir.github.io/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(meta)}`;
     }
 
+    function reportButton(reportUrl, what) {
+        return `
+            <a class="mj-report" href="${esc(reportUrl)}"
+               rel="nofollow noopener noreferrer" target="_blank"
+               aria-label="گزارش خرابی ${esc(what)}" title="گزارش خرابی">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                </svg>
+            </a>`;
+    }
+
+    // One download link: quality first (LTR), size beside it, action icon at the end.
+    function linkChip({ quality, hint, url, size, label }, reportUrl, what) {
+        const head = quality || label || 'دانلود';
+        return `
+            <div class="mj-link">
+                <a class="mj-dl" href="${esc(url)}" rel="nofollow noopener noreferrer" target="_blank">
+                    <span class="mj-q" dir="ltr"${hint ? ` title="${esc(hint)}"` : ''}>${esc(head)}</span>
+                    <span class="mj-body">
+                        ${hint ? `<span class="mj-hint">${esc(hint)}</span>` : ''}
+                        ${size ? `<span class="mj-size" dir="ltr">${esc(size)}</span>` : ''}
+                    </span>
+                    <svg class="mj-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
+                    </svg>
+                </a>
+                ${reportButton(reportUrl, what)}
+            </div>`;
+    }
+
+    function sectionHead(countText) {
+        return `
+            <div class="mj-head">
+                <h3 class="mj-title">لینک‌های مستقیم</h3>
+                <span class="mj-note">${esc(countText)}</span>
+            </div>`;
+    }
+
+    const EXPIRY_NOTE = 'لینک‌ها زمان‌دار هستند؛ اگر باز نشد صفحه را دوباره بارگذاری کنید.';
+
     function renderMovieSection(links, context = {}) {
         if (!links.length) return '';
         const itemsHtml = links.map(item => {
+            const what = item.quality || item.hint || 'این لینک';
             const reportUrl = buildIssueUrl(
-                `گزارش لینک خراب: ${context.title || ''} (${context.year || ''}) - مووی جوان ${item.label}`,
+                `گزارش لینک خراب: ${context.title || ''} (${context.year || ''}) ${what}`.trim(),
                 [
                     `عنوان: ${context.title || ''}`,
                     `سال: ${context.year || ''}`,
                     `IMDb: ${context.imdbId || ''}`,
                     `TMDb: ${context.tmdbId || ''}`,
-                    `منبع: مووی جوان (${item.label})`,
+                    `کیفیت: ${what}`,
                     `لینک: ${item.url}`,
                     `صفحه: ${window.location.href}`
                 ].join('\n')
             );
-            return `
-                <div class="inline-flex items-center gap-1">
-                    <a href="${esc(item.url)}"
-                       class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-r transition duration-200 text-sm font-medium flex items-center gap-2"
-                       rel="nofollow noopener noreferrer" target="_blank">
-                        <span>${esc(item.label)}</span>
-                        ${item.size ? `<span class="text-xs bg-black/25 px-1.5 py-0.5 rounded" dir="ltr">${esc(item.size)}</span>` : ''}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                    </a>
-                    <a href="${esc(reportUrl)}"
-                       class="bg-red-800 hover:bg-red-700 text-red-100 text-xs px-2 py-2 rounded-l transition duration-200 flex items-center"
-                       rel="nofollow noopener noreferrer" target="_blank" title="گزارش لینک خراب">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </a>
-                </div>`;
+            return linkChip(item, reportUrl, what);
         }).join('');
 
         return `
-            <div class="w-full mt-3 p-4 bg-gray-900/60 border border-emerald-700/40 rounded-xl text-start">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 class="text-sm font-bold text-emerald-300">لینک‌های مستقیم مووی‌جوان</h3>
-                    <span class="text-xs text-gray-400">لینک‌ها زمان‌دار هستند؛ در صورت انقضا صفحه را رفرش کنید.</span>
-                </div>
-                <div class="flex flex-wrap gap-2">${itemsHtml}</div>
+            <div class="mj-block">
+                ${sectionHead(`${links.length} لینک`)}
+                <div class="mj-links">${itemsHtml}</div>
+                <p class="mj-expiry">${EXPIRY_NOTE}</p>
             </div>`;
     }
 
@@ -234,46 +273,29 @@
                         `TMDb: ${context.tmdbId || ''}`,
                         `فصل: ${season.name}`,
                         `قسمت: ${label}`,
-                        `منبع: مووی جوان`,
                         `لینک: ${ep.url}`
                     ].join('\n')
                 );
-                return `
-                    <div class="inline-flex items-center gap-1">
-                        <a href="${esc(ep.url)}"
-                           class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-r transition duration-200 text-sm font-medium flex items-center gap-1.5"
-                           rel="nofollow noopener noreferrer" target="_blank">
-                            <span>${esc(label)}</span>
-                            ${ep.size ? `<span class="text-xs bg-black/25 px-1.5 py-0.5 rounded" dir="ltr">${esc(ep.size)}</span>` : ''}
-                        </a>
-                        <a href="${esc(reportUrl)}"
-                           class="bg-red-800 hover:bg-red-700 text-red-100 text-xs px-2 py-2 rounded-l transition duration-200 flex items-center"
-                           rel="nofollow noopener noreferrer" target="_blank" title="گزارش لینک خراب">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </a>
-                    </div>`;
+                return linkChip({ quality: '', hint: '', label, url: ep.url, size: ep.size }, reportUrl, label);
             }).join('');
 
             return `
-                <div class="p-3 bg-gray-800/80 rounded-lg border border-gray-700/50">
-                    <h4 class="text-base font-bold mb-2 text-emerald-300">${esc(season.name)}</h4>
-                    <div class="flex flex-wrap gap-2">${epsHtml}</div>
+                <div class="mj-season">
+                    <h4 class="mj-season-name">${esc(season.name)}</h4>
+                    <div class="mj-links">${epsHtml}</div>
                 </div>`;
         }).join('');
 
+        const total = seasons.reduce((sum, s) => sum + s.episodes.length, 0);
         return `
-            <div class="mt-4 p-4 bg-gray-900/60 border border-emerald-700/40 rounded-xl space-y-3 text-start">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-lg font-bold text-emerald-300">لینک‌های مستقیم مووی‌جوان</h3>
-                    <span class="text-xs text-gray-400">لینک‌ها زمان‌دار هستند؛ در صورت انقضا صفحه را رفرش کنید.</span>
-                </div>
-                ${seasonsHtml}
+            <div class="mj-block">
+                ${sectionHead(`${total} قسمت`)}
+                <div class="mj-seasons">${seasonsHtml}</div>
+                <p class="mj-expiry">${EXPIRY_NOTE}</p>
             </div>`;
     }
 
-    window.MovieJavan = {
+    window.DirectLinks = {
         findDetail,
         extractMovieLinks,
         extractSeasons,

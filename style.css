@@ -476,6 +476,82 @@ a { text-decoration: none; }
     background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.09);
     border-radius: 1rem !important; padding: 1rem !important;
 }
+/* لینک‌های مستقیم دانلود */
+.mj-block {
+    margin-top: 1rem;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 1.15rem;
+    padding: 1rem;
+}
+@media (min-width: 768px) { .mj-block { padding: 1.25rem; } }
+
+.mj-head {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: space-between; gap: .5rem; margin-bottom: .85rem;
+}
+.mj-title { font-size: 1rem; font-weight: 800; color: var(--text); letter-spacing: 0; }
+.mj-note { font-size: .78rem; color: var(--text-muted); }
+
+.mj-links { display: flex; flex-wrap: wrap; gap: .55rem; align-items: stretch; }
+.mj-seasons { display: flex; flex-direction: column; gap: .9rem; }
+.mj-season {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: .9rem; padding: .75rem;
+}
+.mj-season-name { font-size: .9rem; font-weight: 800; color: var(--accent-2); margin-bottom: .6rem; }
+
+.mj-link { display: inline-flex; align-items: stretch; min-height: 48px; }
+
+.mj-dl {
+    display: inline-flex; align-items: center; gap: .5rem;
+    min-height: 48px; padding: .45rem .8rem .45rem .65rem;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-inline-start: 3px solid var(--accent);
+    border-start-start-radius: .7rem; border-end-start-radius: .7rem;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+.mj-dl:hover { background: var(--surface); border-color: var(--accent); }
+.mj-dl:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+.mj-q {
+    font-weight: 800; font-size: .9rem; color: var(--accent-2);
+    unicode-bidi: isolate; white-space: nowrap;
+}
+.mj-body { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; }
+.mj-hint {
+    font-size: .8rem; color: var(--text-muted); line-height: 1.2;
+    max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mj-size {
+    font-size: .72rem; color: var(--text-muted); line-height: 1.2;
+    background: rgba(0,0,0,.28); border-radius: .35rem; padding: .1rem .35rem;
+    unicode-bidi: isolate; white-space: nowrap;
+}
+.mj-icon { width: 1.05rem; height: 1.05rem; color: var(--accent-2); flex-shrink: 0; }
+
+.mj-report {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; min-width: 2.75rem; min-height: 48px; align-self: stretch;
+    background: rgba(239,68,68,.22); color: #fecaca;
+    border: 1px solid rgba(239,68,68,.45); border-inline-start: 0;
+    border-start-end-radius: .7rem; border-end-end-radius: .7rem;
+    transition: background-color .18s ease, color .18s ease;
+}
+.mj-report:hover { background: rgba(239,68,68,.34); color: #fff; }
+.mj-report:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.mj-report svg { width: 1.05rem; height: 1.05rem; }
+
+.mj-expiry { font-size: .74rem; color: var(--text-muted); margin-top: .8rem; line-height: 1.8; }
+
+@media (max-width: 767px) {
+    .mj-links { flex-direction: column; }
+    .mj-link { display: flex; }
+    .mj-dl { flex: 1 1 auto; }
+    .mj-hint { max-width: none; }
+}
+
 #trailer iframe, #trailer-container iframe {
     width: 100%; aspect-ratio: 16/9; height: auto; border: 0;
     border-radius: 1rem; box-shadow: 0 24px 48px rgba(0,0,0,.45);
