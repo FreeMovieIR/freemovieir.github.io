@@ -143,7 +143,7 @@ function updateDomWithSeriesDetails(seriesData, posterUrl, imdbId) {
     document.getElementById('series-schema').textContent = JSON.stringify(schema);
 }
 
-function updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId) {
+function updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId, searchTitle, year) {
     const downloadLinksContainer = document.getElementById('download-links');
     if (!downloadLinksContainer) return;
 
@@ -196,6 +196,24 @@ function updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId) {
     }
 
     downloadLinksContainer.innerHTML = downloadHtml;
+
+    if (window.MovieJavan && searchTitle) {
+        const mjSlot = document.createElement('div');
+        mjSlot.className = 'mt-4 text-center text-sm text-gray-400';
+        mjSlot.textContent = 'در حال بررسی لینک‌های مستقیم مووی‌جوان...';
+        downloadLinksContainer.appendChild(mjSlot);
+
+        window.MovieJavan.findDetail({ title: searchTitle, imdbId, type: 'tvseries', year })
+            .then(detail => window.MovieJavan.extractSeasons(detail))
+            .then(seasons => {
+                if (seasons.length > 0) {
+                    mjSlot.outerHTML = window.MovieJavan.renderSeriesSection(seasons, { title: searchTitle, imdbId, tmdbId: seriesId });
+                } else {
+                    mjSlot.remove();
+                }
+            })
+            .catch(() => mjSlot.remove());
+    }
 }
 
 function setupWatchlistButton(currentSeriesId, title) {
@@ -259,6 +277,8 @@ async function getSeriesDetails() {
         const imdbId = seriesData.external_ids?.imdb_id || ''; // Optional chaining
         const numberOfSeasons = seriesData.number_of_seasons || 0;
         const title = seriesData.name || 'سریال بدون نام'; // گرفتن عنوان برای استفاده در لاگ‌ها و پیام‌ها
+        const searchTitle = seriesData.original_name || title;
+        const year = seriesData.first_air_date ? seriesData.first_air_date.substring(0, 4) : '';
 
 
         // 2. شروع همزمان دریافت پوستر OMDb و سریال‌های مشابه
@@ -275,7 +295,7 @@ async function getSeriesDetails() {
         updateDomWithSeriesDetails(seriesData, posterUrl, imdbId);
         window.FreeMovieDetailExtras?.renderCast(seriesData.credits);
         window.FreeMovieDetailExtras?.loadWatchProviders('tv', seriesId); // به‌روزرسانی اطلاعات اصلی، پوستر، تریلر، متا، schema
-        updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId); // به‌روزرسانی لینک‌های دانلود
+        updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId, searchTitle, year); // به‌روزرسانی لینک‌های دانلود
         setupWatchlistButton(seriesId, title); // تنظیم دکمه واچ‌لیست
 
         // قرار دادن HTML سریال‌های مشابه در DOM

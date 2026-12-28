@@ -368,7 +368,7 @@ function renderReleaseGateNotice(availability) {
   `;
 }
 
-async function updateDownloadLinks(imdbId, year, title) {
+async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
     const downloadLinksContainer = document.getElementById('download-links');
     if (!downloadLinksContainer) return;
 
@@ -458,16 +458,28 @@ async function updateDownloadLinks(imdbId, year, title) {
         </div>
     `;
 
-    // بررسی سلامت هر سرور به صورت موازی
-    const serverStatuses = await Promise.all(
-        servers.map(async (server) => {
-            const url = `${server.baseUrl}${downloadPath}`;
-            const alive = await checkServerAlive(url);
-            return { ...server, url, alive };
-        })
-    );
+    // بررسی سلامت هر سرور به صورت موازی و جستجو در مووی‌جوان
+    const movieJavanPromise = window.MovieJavan
+        ? window.MovieJavan.findDetail({ title: titleEnglish || title, imdbId, type: 'movie', year })
+            .then(detail => window.MovieJavan.extractMovieLinks(detail))
+            .catch(() => [])
+        : Promise.resolve([]);
+
+    const [serverStatuses, movieJavanLinks] = await Promise.all([
+        Promise.all(
+            servers.map(async (server) => {
+                const url = `${server.baseUrl}${downloadPath}`;
+                const alive = await checkServerAlive(url);
+                return { ...server, url, alive };
+            })
+        ),
+        movieJavanPromise
+    ]);
 
     const availableServers = serverStatuses.filter(s => s.alive);
+    const movieJavanHtml = window.MovieJavan
+        ? window.MovieJavan.renderMovieSection(movieJavanLinks, { title: titleEnglish || title, year, imdbId, tmdbId: movieId })
+        : '';
 
     // رندر لینک‌ها فقط در صورتی که سرور زنده و سالم باشد
     let downloadLinksHtml = '';
@@ -496,7 +508,7 @@ async function updateDownloadLinks(imdbId, year, title) {
                 </div>
             `;
         }).join('');
-    } else {
+    } else if (!movieJavanHtml) {
         downloadLinksHtml = `
             <div class="w-full text-center py-3 px-4 bg-yellow-900/30 border border-yellow-700/50 rounded-xl text-yellow-200 text-sm">
                 <div class="font-medium mb-1">هنوز لینک دانلودی برای این فیلم بر روی سرورها قرار نگرفته است.</div>
@@ -504,6 +516,8 @@ async function updateDownloadLinks(imdbId, year, title) {
             </div>
         `;
     }
+
+    downloadLinksHtml += movieJavanHtml;
 
     downloadLinksHtml += `
         <a href="${subtitleLink}"
@@ -597,6 +611,7 @@ async function getMovieDetails() {
 
         const imdbId = externalIdsData?.imdb_id || '';
         const title = movieData.title || 'فیلم بدون نام';
+        const titleEnglish = movieDataEnglish.title || movieDataEnglish.original_title || title;
         const year = movieData.release_date ? movieData.release_date.substring(0, 4) : 'نامشخص';
 
         console.log(`Fetching OMDb poster for ${imdbId || 'N/A'}...`);
@@ -614,7 +629,7 @@ async function getMovieDetails() {
 if (!availability.canShowExternalLinks) {
   renderReleaseGateNotice(availability);
 } else {
-  await updateDownloadLinks(imdbId, year, title);
+  await updateDownloadLinks(imdbId, year, title, titleEnglish);
 }
         setupWatchlistButton(movieId, title);
         console.timeEnd("DOM Update");
