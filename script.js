@@ -9,9 +9,10 @@ const apiClient = window.FreeMovieApi;
 
 // آدرس‌های API TMDb
 const apiUrls = {
-    now_playing: "https://api.themoviedb.org/3/trending/movie/week?api_key=1dc4cbf81f0accf4fa108820d551dafc&language=fa",
-    tv_trending: "https://api.themoviedb.org/3/trending/tv/week?api_key=1dc4cbf81f0accf4fa108820d551dafc&language=fa"
+    now_playing: apiClient.tmdbUrl('trending/movie/week'),
+    tv_trending: apiClient.tmdbUrl('trending/tv/week')
 };
+const escapeHtml = window.FreeMovieUI?.escapeHtml || (s => String(s ?? ''));
 
 // شیء کش برای ذخیره تصاویر
 const imageCache = {};
@@ -216,18 +217,18 @@ const [movieRes, tvRes] = await Promise.all([
         const [movieData, tvData] = await Promise.all([movieRes.json(), tvRes.json()]);
 
         movieContainer.innerHTML = tvContainer.innerHTML = '';
-        const seenIds = new Set();
 
         const renderItems = async (items, container, type) => {
-            const elements = await Promise.all(items.map(async item => {
+            const seenIds = new Set();
+            const elements = items.map(item => {
                 if (seenIds.has(item.id)) return '';
                 seenIds.add(item.id);
 
-                const title = item.title || item.name || 'نامشخص';
+                const title = escapeHtml(item.title || item.name || 'نامشخص');
                 const rawDate = item.release_date || item.first_air_date || '';
                 const year = rawDate ? rawDate.slice(0, 4) : '';
                 const rating = item.vote_average ? Number(item.vote_average).toFixed(1) : '';
-                const overview = item.overview ? item.overview.slice(0, 120) + '…' : 'توضیحات موجود نیست';
+                const overview = escapeHtml(item.overview ? item.overview.slice(0, 120) + '…' : 'توضیحات موجود نیست');
                 const link = `/${type === 'movie' ? 'movie' : 'series'}/index.html?id=${item.id}`;
 
                 // استفاده از پروکسی پایدار تصویر برای دور زدن فیلترینگ و تحریم TMDB با چند لایه Fallback
@@ -237,13 +238,10 @@ const [movieRes, tvRes] = await Promise.all([
                 const fallbackDirect = posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : defaultPoster;
                 const onError = `if(this.dataset.s==='3'){this.onerror=null;return;}if(this.dataset.s==='2'){this.dataset.s='3';this.src='${defaultPoster}';return;}if(this.dataset.s==='1'){this.dataset.s='2';this.src='${fallbackDirect}';return;}this.dataset.s='1';this.src='${fallbackWeserv}';`;
 
-                const homeStatusBadge = await buildHomepageStatusBadge(item, type);
-
                 return `
-                    <div class="movie-card group">
+                    <div class="movie-card group" data-badge-type="${type}" data-badge-id="${item.id}">
                         <a href="${link}" class="poster-wrap" aria-label="${title}">
-                            ${homeStatusBadge}
-                            <img src="${initialPoster}" alt="پوستر ${title}" loading="lazy" class="poster-img" onerror="${onError}">
+                            <img src="${initialPoster}" alt="پوستر ${title}" loading="lazy" decoding="async" width="500" height="750" referrerpolicy="no-referrer" class="poster-img" onerror="${onError}">
                             <div class="poster-overlay">
                                 <p class="overlay-text">${overview}</p>
                                 <span class="overlay-btn">مشاهده جزئیات</span>
@@ -259,8 +257,16 @@ const [movieRes, tvRes] = await Promise.all([
                         </div>
                     </div>
                 `;
-            }));
-            container.innerHTML = elements.filter(Boolean).join('') || '<p class="text-center text-red-500 col-span-full">داده‌ای یافت نشد!</p>';
+            });
+            container.innerHTML = elements.filter(Boolean).join('') || '<div class="state-box">داده‌ای یافت نشد.</div>';
+            // Status badges load after first paint; they must not block the cards.
+            container.querySelectorAll('[data-badge-id]').forEach(card => {
+                const item = items.find(i => String(i.id) === card.dataset.badgeId);
+                if (!item) return;
+                buildHomepageStatusBadge(item, type).then(badge => {
+                    if (badge) card.querySelector('.poster-wrap')?.insertAdjacentHTML('afterbegin', badge);
+                }).catch(() => {});
+            });
         };
 
         await Promise.all([
@@ -269,7 +275,9 @@ const [movieRes, tvRes] = await Promise.all([
         ]);
     } catch (error) {
         console.error('خطا در دریافت داده‌ها:', error);
-        movieContainer.innerHTML = tvContainer.innerHTML = '<p class="text-center text-red-500">خطایی رخ داد! لطفاً دوباره تلاش کنید.</p>';
+        const errorHtml = `<div class="state-box"><p>${escapeHtml(error.message || 'اتصال به منبع اطلاعات برقرار نشد.')}</p><button type="button" data-retry-home>تلاش دوباره</button></div>`;
+        movieContainer.innerHTML = tvContainer.innerHTML = errorHtml;
+        document.querySelectorAll('[data-retry-home]').forEach(btn => btn.addEventListener('click', fetchAndDisplayContent));
     } finally {
         finishLoadingBar();
     }
@@ -289,12 +297,12 @@ function manageNotification() {
         notification.classList.remove('hidden');
     }
 
-    closeButton.addEventListener('click', () => {
+    closeButton?.addEventListener('click', () => {
         notification.classList.add('hidden');
         localStorage.setItem('notificationClosed', 'true');
     });
 
-    supportButton.addEventListener('click', () => {
+    supportButton?.addEventListener('click', () => {
         window.open('https://twitter.com/intent/tweet?text=من از فیری مووی حمایت می‌کنم! یک سایت عالی برای تماشای فیلم و سریال: https://b2n.ir/freemovie', '_blank');
     });
 }
@@ -349,14 +357,7 @@ function manageSupportPopup() {
 
     console.log('تابع manageSupportPopup اجرا شد');
 
-    const isPopupShown = localStorage.getItem('isPopupShown') === 'true';
-    if (!isPopupShown) {
-        popup.classList.remove('hidden');
-        localStorage.setItem('isPopupShown', 'true');
-        console.log('پاپ‌آپ برای اولین بار نمایش داده شد');
-    } else {
-        console.log('پاپ‌آپ قبلاً نمایش داده شده است');
-    }
+    popup.classList.add('hidden');
 
     if (closeButton) {
         closeButton.addEventListener('click', () => {
@@ -375,14 +376,14 @@ function manageSupportPopup() {
 
     if (downloadTwitterButton) {
         downloadTwitterButton.addEventListener('click', () => {
-            const twitterImageUrl = 'https://freemovieir.github.io/images/story.png';
+            const twitterImageUrl = 'https://freemovieir.github.io/images/tweet.png';
             downloadImage(twitterImageUrl, 'freemovie-twitter-support.jpg');
         });
     }
 
     if (downloadInstagramButton) {
         downloadInstagramButton.addEventListener('click', () => {
-            const instagramImageUrl = 'https://freemovieir.github.io/images/tweet.png';
+            const instagramImageUrl = 'https://freemovieir.github.io/images/story.png';
             downloadImage(instagramImageUrl, 'freemovie-instagram-support.jpg');
         });
     }
@@ -412,6 +413,13 @@ function manageFabButton() {
         event.stopPropagation();
         console.log('دکمه FAB کلیک شد، وضعیت فعلی hidden:', fabOptions.classList.contains('hidden'));
         fabOptions.classList.toggle('hidden');
+        fab.setAttribute('aria-expanded', String(!fabOptions.classList.contains('hidden')));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            fabOptions.classList.add('hidden');
+            fab.setAttribute('aria-expanded', 'false');
+        }
     });
 
     document.addEventListener('click', function(event) {
@@ -420,30 +428,6 @@ function manageFabButton() {
             console.log('کلیک خارج از FAB، منو بسته شد');
         }
     });
-}
-
-function manageThemeToggle() {
-    const themeToggle = document.getElementById('theme-toggle');
-    const body = document.body;
-
-    if (!themeToggle) {
-        console.warn('عنصر theme-toggle یافت نشد');
-        return;
-    }
-
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('dark');
-        const isDark = body.classList.contains('dark');
-        themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        console.log('تم تغییر کرد به:', isDark ? 'تاریک' : 'روشن');
-    });
-
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-        body.classList.remove('dark');
-        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
-    }
 }
 
 function manageAvailabilityNotice() {
@@ -474,13 +458,14 @@ function manageAvailabilityNotice() {
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('صفحه بارگذاری شد');
     try {
-        await initializeSwitcher();
+        // Poster key switcher must never block the homepage content.
+        initializeSwitcher().catch(error => console.warn('API key switcher unavailable:', error));
         await fetchAndDisplayContent();
         manageFabButton();
         manageNotification();
         manageDisclaimerNotice();
         manageSupportPopup();
-        manageThemeToggle();
+        manageAvailabilityNotice();
     } catch (error) {
         console.error('خطا در بارگذاری اولیه:', error);
     }

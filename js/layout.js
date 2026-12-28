@@ -8,9 +8,10 @@
         const target = targetPath.toLowerCase();
 
         if (target === '/' || target === '/index.html') {
-            return current === '/' || current.endsWith('/index.html') && !current.includes('/movie') && !current.includes('/series') && !current.includes('/search') && !current.includes('/genres') && !current.includes('/watchlist');
+            return current === '/' || current === '/index.html';
         }
-        return current.includes(target.replace(/\/$/, ''));
+        const clean = target.replace(/\/$/, '');
+        return current === clean || current.startsWith(clean + '/');
     }
 
     function initTheme() {
@@ -36,7 +37,9 @@
     function updateThemeToggleIcon(isDark) {
         const btn = document.getElementById('theme-toggle');
         if (!btn) return;
-        btn.innerHTML = `<i class="fas fa-${isDark ? 'sun' : 'moon'}"></i>`;
+        btn.innerHTML = `<i class="fas fa-${isDark ? 'sun' : 'moon'}" aria-hidden="true"></i>`;
+        btn.setAttribute('aria-pressed', String(!isDark));
+        btn.setAttribute('aria-label', isDark ? 'روشن کردن تم' : 'تیره کردن تم');
     }
 
     function renderHeader() {
@@ -54,7 +57,7 @@
         const navHtml = navItems.map(item => {
             const active = isPathActive(item.href);
             const activeClass = active ? ' bg-slate-700/70 text-amber-400 font-bold' : '';
-            return `<a href="${item.href}" class="nav-link${activeClass}" aria-label="${item.label}" title="${item.label}"><i class="fas ${item.icon}"></i></a>`;
+            return `<a href="${item.href}" class="nav-link${activeClass}" aria-label="${item.label}" title="${item.label}"${active ? ' aria-current="page"' : ''}><i class="fas ${item.icon}" aria-hidden="true"></i><span class="nav-label">${item.label}</span></a>`;
         }).join('');
 
         const headerHtml = `
@@ -63,7 +66,7 @@
                     <img src="/logo.png" alt="لوگوی فیری مووی" class="h-9 w-auto">
                     <span class="font-extrabold text-base sm:text-lg text-white">فیری مووی</span>
                 </a>
-                <nav class="flex items-center gap-1 sm:gap-2">
+                <nav class="flex items-center gap-1 sm:gap-2" aria-label="ناوبری اصلی">
                     ${navHtml}
                     <button id="theme-toggle" class="nav-link" aria-label="تغییر تم" title="تغییر تم" type="button"><i class="fas fa-sun"></i></button>
                 </nav>

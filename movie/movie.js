@@ -72,6 +72,7 @@ function updateDomWithMovieDetails(movieData, movieDataEnglish, externalIdsData,
     const runTime = movieData.runtime ? `${movieData.runtime} دقیقه` : 'نامشخص';
     const backdropPath = movieData.backdrop_path || movieData.poster_path;
     const backdropUrl = backdropPath ? `${baseImageUrl}w1280${backdropPath}` : defaultBackdrop;
+    const esc = window.FreeMovieUI?.escapeHtml || (s => String(s ?? ''));
     const overview = movieData.overview || 'خلاصه‌ای در دسترس نیست.';
     const genres = movieData.genres?.map(g => g.name).join(', ') || 'نامشخص';
     const rating = movieData.vote_average ? Number(movieData.vote_average).toFixed(1) : 'بدون امتیاز';
@@ -128,15 +129,15 @@ function updateDomWithMovieDetails(movieData, movieDataEnglish, externalIdsData,
 
     // Update Text Content
     document.getElementById('title').textContent = `${title} (${year})`;
-    document.getElementById('overview').innerHTML = `<strong>خلاصه داستان:</strong> ${overview}`;
-    document.getElementById('genre').innerHTML = `<strong>ژانر:</strong> ${genres}`;
+    document.getElementById('overview').textContent = overview;
+    document.getElementById('genre').innerHTML = `<strong>ژانر:</strong> ${esc(genres)}`;
     document.getElementById('year').innerHTML = `<strong>سال تولید:</strong> ${year}`;
     document.getElementById('rating').innerHTML = `<strong>امتیاز:</strong> ${rating}/10`;
     document.getElementById('runTime').innerHTML = `<strong>مدت زمان:</strong> ${runTime}`;
-    document.getElementById('spokenLanguages').innerHTML = `<strong>زبان‌ها:</strong> ${spokenLanguages}`;
+    document.getElementById('spokenLanguages').innerHTML = `<strong>زبان‌ها:</strong> ${esc(spokenLanguages)}`;
     document.getElementById('budget').innerHTML = `<strong>بودجه:</strong> ${budget}`;
-    document.getElementById('productionCountries').innerHTML = `<strong>محصول کشور:</strong> ${productionCountries}`;
-    document.getElementById('director').innerHTML = `<strong>کارگردان:</strong> ${directorName}`;
+    document.getElementById('productionCountries').innerHTML = `<strong>محصول کشور:</strong> ${esc(productionCountries)}`;
+    document.getElementById('director').innerHTML = `<strong>کارگردان:</strong> ${esc(directorName)}`;
 
     const imdbLinkElement = document.getElementById('imdb-link');
     if (imdbLinkElement) {
@@ -178,6 +179,8 @@ function updateDomWithMovieDetails(movieData, movieDataEnglish, externalIdsData,
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', `${title} - فیری مووی`);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', metaDesc);
     document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', finalPosterUrl);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.href);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', window.location.href);
 
     const schemaElement = document.getElementById('movie-schema');
     if (schemaElement) {
@@ -557,7 +560,7 @@ function setupWatchlistButton(currentMovieId, title) {
         if (!window.WatchlistStore) return;
         const added = window.WatchlistStore.toggle(normalizedMovieId, 'movie');
         renderState();
-        alert(added ? `"${title}" به واچ‌لیست اضافه شد.` : `"${title}" از واچ‌لیست حذف شد.`);
+        watchlistButton.setAttribute('aria-pressed', String(added));
     });
 }
 
@@ -566,7 +569,7 @@ function setupWatchlistButton(currentMovieId, title) {
 async function getMovieDetails() {
     if (!movieId) {
         console.error('Movie ID is missing in the URL!');
-        document.getElementById('main-content').innerHTML = '<p class="text-red-500 text-center mt-10 text-lg font-bold">خطا: شناسه فیلم در URL وجود ندارد!</p>';
+        document.getElementById('main-content').innerHTML = '<div class="state-box"><p>شناسه فیلم در آدرس نیست.</p><p><a href="/search/" class="footer-link">رفتن به جستجو</a></p></div>';
         return;
     }
     showLoading();
@@ -605,6 +608,8 @@ async function getMovieDetails() {
         console.log("All data fetched. Updating DOM...");
         console.time("DOM Update");
         updateDomWithMovieDetails(movieData, movieDataEnglish, externalIdsData, movieData.videos, finalPosterUrl);
+        window.FreeMovieDetailExtras?.renderCast(movieData.credits);
+        window.FreeMovieDetailExtras?.loadWatchProviders('movie', movieId);
         const availability = getMovieAvailabilityFromReleaseDates(movieData, releaseDatesData);
 if (!availability.canShowExternalLinks) {
   renderReleaseGateNotice(availability);
@@ -620,7 +625,7 @@ if (!availability.canShowExternalLinks) {
             generalErrorContainer.textContent = `متاسفانه مشکلی پیش آمد: ${error.message}`;
             generalErrorContainer.style.display = 'block';
         } else {
-            alert(`خطا: ${error.message}`);
+            console.error(error);
         }
         document.getElementById('main-content-sections')?.classList.add('hidden');
         document.getElementById('download-links').innerHTML = `<p class="text-red-500 text-center">به دلیل خطا، لینک‌های دانلود بارگذاری نشدند.</p>`;
@@ -635,12 +640,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log("Movie details page DOM loaded.");
     try {
         console.log("Initializing API Key Switcher...");
-        await initializeSwitcher();
-        console.log("Initialization complete. Fetching movie details...");
+        initializeSwitcher().catch(error => console.warn('Poster switcher unavailable:', error));
         await getMovieDetails();
     } catch (initializationError) {
         console.error("Critical Initialization Error:", initializationError);
         hideLoading();
-        document.getElementById('main-content').innerHTML = `<div class="text-center mt-10 p-4 bg-red-800 text-white rounded">... خطای اساسی ...</div>`; // Display critical error
+        document.getElementById('main-content').innerHTML = '<div class="state-box"><p>بارگذاری جزئیات فیلم ناموفق بود.</p><button type="button" onclick="location.reload()">تلاش دوباره</button></div>';
     }
 });

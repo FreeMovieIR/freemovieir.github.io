@@ -70,7 +70,7 @@ function updateDomWithSeriesDetails(seriesData, posterUrl, imdbId) {
     // به روز رسانی المان‌های DOM
     document.getElementById('title').textContent = title;
     document.getElementById('overview').textContent = overview;
-    document.getElementById('genre').innerHTML = `<strong>ژانر:</strong> ${genres}`;
+    document.getElementById('genre').innerHTML = `<strong>ژانر:</strong> ${(window.FreeMovieUI?.escapeHtml || (s => s))(genres)}`;
     document.getElementById('year').innerHTML = `<strong>سال تولید:</strong> ${year}`;
     document.getElementById('rating').innerHTML = `<strong>امتیاز:</strong> ${rating}/10`;
 
@@ -107,6 +107,8 @@ function updateDomWithSeriesDetails(seriesData, posterUrl, imdbId) {
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', `${title} - فیری مووی`);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', overview || 'جزئیات و دانلود سریال در فیری مووی.');
     document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', posterUrl);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.href);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', window.location.href);
 
     // Schema.org JSON-LD
     const schema = {
@@ -219,7 +221,7 @@ function setupWatchlistButton(currentSeriesId, title) {
         if (!window.WatchlistStore) return;
         const added = window.WatchlistStore.toggle(currentSeriesId, 'series');
         updateBtn();
-        alert(added ? `"${title}" به واچ‌لیست اضافه شد.` : `"${title}" از واچ‌لیست حذف شد.`);
+        watchlistButton.setAttribute('aria-pressed', String(added));
     });
 }
 
@@ -228,7 +230,8 @@ async function getSeriesDetails() {
     if (!seriesId) {
         console.error('Series ID is missing in the URL!');
         // نمایش خطا به کاربر در صفحه
-        document.body.innerHTML = '<p class="text-red-500 text-center mt-10">خطا: شناسه سریال در URL وجود ندارد!</p>';
+        const main = document.querySelector('main');
+        if (main) main.innerHTML = '<div class="state-box"><p>شناسه سریال در آدرس نیست.</p><p><a href="/search/" class="footer-link">رفتن به جستجو</a></p></div>';
         return; // خروج از تابع
     }
     console.log(`Workspaceing details for series ID: ${seriesId}`);
@@ -236,7 +239,7 @@ async function getSeriesDetails() {
 
     try {
         // 1. دریافت اطلاعات اصلی سریال از TMDB (شامل ویدئوها و IDهای خارجی)
-        const seriesDetailsUrl = `https://api.themoviedb.org/3/tv/${seriesId}?api_key=${apiKey}&language=${language}&append_to_response=external_ids,videos`;
+        const seriesDetailsUrl = `https://api.themoviedb.org/3/tv/${seriesId}?api_key=${apiKey}&language=${language}&append_to_response=external_ids,videos,credits`;
         const res = await apiClient.request(seriesDetailsUrl);
 
         if (!res.ok) {
@@ -269,7 +272,9 @@ async function getSeriesDetails() {
 
         // 3. به‌روزرسانی DOM با تمام اطلاعات جمع‌آوری شده
         console.log("Updating DOM with all fetched data...");
-        updateDomWithSeriesDetails(seriesData, posterUrl, imdbId); // به‌روزرسانی اطلاعات اصلی، پوستر، تریلر، متا، schema
+        updateDomWithSeriesDetails(seriesData, posterUrl, imdbId);
+        window.FreeMovieDetailExtras?.renderCast(seriesData.credits);
+        window.FreeMovieDetailExtras?.loadWatchProviders('tv', seriesId); // به‌روزرسانی اطلاعات اصلی، پوستر، تریلر، متا، schema
         updateDownloadLinks(imdbId, numberOfSeasons, title, seriesId); // به‌روزرسانی لینک‌های دانلود
         setupWatchlistButton(seriesId, title); // تنظیم دکمه واچ‌لیست
 
@@ -289,7 +294,7 @@ async function getSeriesDetails() {
             errorContainer.style.display = 'block'; // نمایش المان خطا
         } else {
             // اگر المان خطا وجود ندارد، یک alert نمایش دهید
-            alert(`خطا: ${error.message}`);
+            console.error(error);
         }
         // شاید بخواهید بخش‌های دیگر صفحه را پنهان یا غیرفعال کنید
         document.getElementById('download-links').innerHTML = `<p class="text-red-500">به دلیل خطا، لینک‌های دانلود بارگذاری نشدند.</p>`;
@@ -383,12 +388,13 @@ async function fetchRelatedSeries(currentSeriesId, tmdbApiKey, lang, switcher) {
 // اجرای کد اصلی پس از بارگذاری کامل DOM و مقداردهی اولیه سوییچر
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        await initializeSwitcher(); // اول اطمینان حاصل کن سوییچر آماده است
-        await getSeriesDetails(); // سپس جزئیات سریال را بگیر
+        initializeSwitcher().catch(error => console.warn('Poster switcher unavailable:', error));
+        await getSeriesDetails();
     } catch (error) {
         console.error("Initialization failed:", error);
         // نمایش خطای کلی به کاربر اگر مقداردهی اولیه ناموفق بود
         hideLoading(); // اطمینان از پنهان شدن لودینگ
-        document.body.innerHTML = `<p class="text-red-500 text-center mt-10">خطا در بارگذاری اولیه برنامه: ${error.message}</p>`;
+        const main = document.querySelector('main');
+        if (main) main.innerHTML = '<div class="state-box"><p>بارگذاری جزئیات سریال ناموفق بود.</p><button type="button" onclick="location.reload()">تلاش دوباره</button></div>';
     }
 });

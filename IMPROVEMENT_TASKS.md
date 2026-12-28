@@ -15,7 +15,7 @@
   - Update upcoming pages.
   - Update home page to use the shared client instead of local duplicate `proxify` functions.
 
-- [ ] Add retry and timeout handling for API requests.
+- [x] Add retry and timeout handling for API requests.
   - Fail fast when a request hangs.
   - Retry transient failures once or twice.
   - Return user-friendly error states instead of raw browser errors.
@@ -41,7 +41,7 @@
 
 ## P1 - Error And Loading UX
 
-- [ ] Replace raw errors like `Failed to fetch`.
+- [x] Replace raw errors like `Failed to fetch`.
   - Show Persian user-facing messages.
   - Example: `اتصال به منبع اطلاعات برقرار نشد. چند دقیقه دیگر دوباره تلاش کنید.`
 
@@ -52,13 +52,13 @@
   - Download server unavailable.
   - Rate limit or API key failure.
 
-- [ ] Improve loading states.
+- [x] Improve loading states.
   - Use consistent skeletons across home, movie, series, and search pages.
   - Avoid layout jumps after data loads.
 
 ## P1 - Search And Discovery
 
-- [ ] Improve search by Persian and English titles.
+- [x] Improve search by Persian and English titles.
   - Query TMDb in Persian and English where useful.
   - Merge and deduplicate results.
 
@@ -73,7 +73,7 @@
   - Show suggestions when no result is found.
   - Offer spelling variations or English title search.
 
-- [ ] Add sorting options.
+- [x] Add sorting options.
   - Popularity.
   - Release date.
   - Rating.
@@ -121,7 +121,7 @@
 
 ## P2 - SEO Improvements
 
-- [ ] Fix canonical URLs.
+- [x] Fix canonical URLs.
   - Movie pages should canonicalize to their own movie URL.
   - Series pages should canonicalize to their own series URL.
   - Avoid using the home page canonical on detail pages.
@@ -130,12 +130,12 @@
   - Update title, description, Open Graph, and Twitter metadata after movie or series data loads.
   - Include title, year, overview, and poster.
 
-- [ ] Improve structured data.
+- [x] Improve structured data.
   - Complete Movie schema.
   - Add TVSeries schema for series pages.
   - Avoid empty schema fields.
 
-- [ ] Improve sitemap strategy.
+- [x] Improve sitemap strategy.
   - Add important movie and series detail pages.
   - Generate sitemap entries from available indexed content if possible.
 
@@ -145,7 +145,7 @@
   - Check generated or stored download URLs.
   - Mark links as broken when they return `4xx`, `5xx`, or timeout.
 
-- [ ] Add a basic smoke test.
+- [x] Add a basic smoke test.
   - Home page loads trending content.
   - Movie detail page loads TMDb data through proxy.
   - Search page returns results.

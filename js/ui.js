@@ -58,7 +58,7 @@
                 <img
                     src="${posterSrc}"
                     alt="${safeTitle}"
-                    loading="lazy"
+                    loading="lazy" decoding="async" width="500" height="750" referrerpolicy="no-referrer"
                     class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     onerror="if(this.src!=='${DEFAULT_POSTER}'){this.src='${DEFAULT_POSTER}';}"
                 />

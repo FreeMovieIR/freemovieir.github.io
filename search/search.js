@@ -5,7 +5,7 @@ const tmdbApiKey = '1dc4cbf81f0accf4fa108820d551dafc'; // TMDb API key
 const language = 'fa-IR';
 const baseImageUrl = 'https://wsrv.nl/?url=image.tmdb.org/t/p/w500'; // Base URL for TMDb images ( fallback if OMDB fails )
 const defaultPoster = 'https://freemovieir.github.io/images/default-freemovie.png';
-const minQueryLength = 3;
+const minQueryLength = 2;
 const apiClient = window.FreeMovieApi;
 
 // --- Globals ---
@@ -21,6 +21,10 @@ const movieResultsContainer = document.getElementById('movie-results');
 const tvResultsContainer = document.getElementById('tv-results');
 const movieTitleElement = document.getElementById('movie-title');
 const tvTitleElement = document.getElementById('tv-title');
+const sortSelect = document.getElementById('search-sort');
+const statusElement = document.getElementById('search-status');
+let searchSeq = 0;
+let debounceTimer;
 
 // --- OMDB Poster Caching & Fetching ---
 
@@ -138,7 +142,7 @@ function createResultCard(item, itemType) {
     const title = itemType === 'movie' ? (item.title || 'نامشخص') : (item.name || 'نامشخص');
     const date = itemType === 'movie' ? item.release_date : item.first_air_date;
     const year = date ? date.substring(0, 4) : 'نامشخص';
-    const encodedTitle = title.replace(/"/g, '&quot;');
+    const encodedTitle = (window.FreeMovieUI?.escapeHtml || (s => String(s)))(title);
     const posterUrl = item.poster_path ? `https://wsrv.nl/?url=image.tmdb.org/t/p/w500${item.poster_path}` : defaultPoster;
     const fallbackWeserv = item.poster_path ? `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${item.poster_path}` : defaultPoster;
 
@@ -147,7 +151,7 @@ function createResultCard(item, itemType) {
              <img src="${posterUrl}" alt="پوستر ${encodedTitle}" class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" onerror="if(this.dataset.s==='1'){this.onerror=null;this.src='${defaultPoster}';return;}this.dataset.s='1';this.src='${fallbackWeserv}';">
              <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-100 group-hover:opacity-100 transition-opacity duration-300"></div>
              <div class="absolute inset-0 bg-black bg-opacity-70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end items-center text-center p-3">
-                 <h3 class="text-base sm:text-lg font-bold text-white mb-1">${title}</h3>
+                 <h3 class="text-base sm:text-lg font-bold text-white mb-1">${encodedTitle}</h3>
                  <p class="text-sm text-gray-300 mb-2">${year}</p>
                  <a href="${itemType === 'movie' ? `../movie/index.html?id=${id}` : `../series/index.html?id=${id}`}" class="text-sm bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition-colors z-50">
                      مشاهده جزئیات
@@ -217,68 +221,80 @@ async function fetchAndSetPoster(item, itemType) {
 /**
  * Main function to search media based on query and type.
  */
+function sortItems(items) {
+    const mode = sortSelect?.value || 'popularity';
+    const dateOf = item => item.release_date || item.first_air_date || '';
+    return [...items].sort((a, b) => {
+        if (mode === 'rating') return (b.vote_average || 0) - (a.vote_average || 0);
+        if (mode === 'newest') return dateOf(b).localeCompare(dateOf(a));
+        if (mode === 'oldest') return dateOf(a).localeCompare(dateOf(b));
+        return (b.popularity || 0) - (a.popularity || 0);
+    });
+}
+
 async function searchMedia(query, searchType) {
-    const cleanedQuery = query.trim().toLowerCase();
+    const cleanedQuery = query.trim();
     if (cleanedQuery.length < minQueryLength) {
-        alert(`لطفاً حداقل ${minQueryLength} کاراکتر وارد کنید.`);
+        if (statusElement) statusElement.textContent = `حداقل ${minQueryLength} حرف بنویس تا جستجو شروع بشه.`;
         return;
     }
-
-    showLoading();
+    const seq = ++searchSeq;
+    if (statusElement) statusElement.textContent = 'در حال جستجو…';
     movieResultsContainer.innerHTML = '';
     tvResultsContainer.innerHTML = '';
     movieSection.classList.add('hidden');
     tvSection.classList.add('hidden');
 
-    const encodedQuery = encodeURIComponent(cleanedQuery);
-    const searchMultiUrl = `https://api.themoviedb.org/3/search/multi?api_key=${tmdbApiKey}&language=${language}&query=${encodedQuery}`;
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', cleanedQuery);
+    url.searchParams.set('type', searchType);
+    window.history.replaceState(null, '', url);
 
     try {
-        const response = await apiClient.request(searchMultiUrl);
-        if (!response.ok) {
-            throw new Error(`خطای API: ${response.status}`);
-        }
-        const data = await response.json();
-        const allResults = data.results || [];
+        // Persian + English in parallel, merged and de-duplicated:
+        // Persian titles often miss, English titles almost never do.
+        const fetchLang = lang => apiClient.json(apiClient.tmdbUrl('search/multi', {
+            language: lang, query: cleanedQuery, include_adult: 'false'
+        })).then(data => data.results || []).catch(() => null);
+        const [faResults, enResults] = await Promise.all([fetchLang('fa-IR'), fetchLang('en-US')]);
+        if (seq !== searchSeq) return; // a newer search superseded this one
+        if (!faResults && !enResults) throw new Error('اتصال به منبع اطلاعات برقرار نشد. چند دقیقه دیگر دوباره تلاش کن.');
 
-        let movieItems = [];
-        let tvItems = [];
+        const merged = new Map();
+        [...(enResults || []), ...(faResults || [])].forEach(item => {
+            if (item.media_type !== 'movie' && item.media_type !== 'tv') return;
+            const key = `${item.media_type}:${item.id}`;
+            const existing = merged.get(key);
+            // Prefer the Persian entry (localized title/overview) when present.
+            if (!existing || (item.title || item.name)) merged.set(key, { ...existing, ...item });
+        });
+        const allResults = [...merged.values()];
+        const movieItems = sortItems(allResults.filter(item => item.media_type === 'movie'));
+        const tvItems = sortItems(allResults.filter(item => item.media_type === 'tv'));
 
         if (searchType === 'movie' || searchType === 'all') {
-            movieItems = allResults.filter(item => item.media_type === 'movie');
-        }
-        if (searchType === 'tv' || searchType === 'all') {
-            tvItems = allResults.filter(item => item.media_type === 'tv');
-        }
-
-        // Display initial results with default posters
-        if (searchType === 'movie' || searchType === 'all') {
-            displayInitialResults(movieResultsContainer, movieSection, movieTitleElement, movieItems, 'movie', cleanedQuery, 'فیلمی با این مشخصات یافت نشد.');
-            // فقط آیتم‌های فاقد پوستر از OMDb استعلام شوند
+            displayInitialResults(movieResultsContainer, movieSection, movieTitleElement, movieItems, 'movie', cleanedQuery, 'فیلمی با این اسم پیدا نشد. املای انگلیسی اسمش رو هم امتحان کن.');
             movieItems.filter(m => !m.poster_path).forEach(movie => fetchAndSetPoster(movie, 'movie'));
         }
         if (searchType === 'tv' || searchType === 'all') {
-            displayInitialResults(tvResultsContainer, tvSection, tvTitleElement, tvItems, 'tv', cleanedQuery, 'سریالی با این مشخصات یافت نشد.');
-            // فقط آیتم‌های فاقد پوستر از OMDb استعلام شوند
-            tvItems.filter(t => !t.poster_path).forEach(tv => fetchAndSetPoster(tv, 'tv'));
+            displayInitialResults(tvResultsContainer, tvSection, tvTitleElement, tvItems, 'tv', cleanedQuery, 'سریالی با این اسم پیدا نشد. املای انگلیسی اسمش رو هم امتحان کن.');
+            tvItems.filter(tv => !tv.poster_path).forEach(tv => fetchAndSetPoster(tv, 'tv'));
         }
-
-        if (searchType === 'all' && movieItems.length === 0 && tvItems.length === 0) {
-            console.log("هیچ نتیجه‌ای (نه فیلم، نه سریال) یافت نشد.");
-        }
-
+        const total = (searchType === 'tv' ? 0 : movieItems.length) + (searchType === 'movie' ? 0 : tvItems.length);
+        if (statusElement) statusElement.textContent = total
+            ? `${total} نتیجه برای «${cleanedQuery}» پیدا شد.`
+            : `برای «${cleanedQuery}» چیزی پیدا نشد؛ اسم انگلیسی یا املای دیگه‌ای رو امتحان کن.`;
     } catch (error) {
+        if (seq !== searchSeq) return;
         console.error('خطا در دریافت اطلاعات جستجو:', error);
         movieSection.classList.remove('hidden');
-        movieResultsContainer.innerHTML = `<p class="text-center text-red-500 col-span-full">خطایی در هنگام جستجو رخ داد. لطفاً دوباره تلاش کنید.</p>`;
+        movieResultsContainer.innerHTML = `<div class="state-box"><p>${(window.FreeMovieUI?.escapeHtml || (s => s))(error.message)}</p><button type="button" id="search-retry">تلاش دوباره</button></div>`;
+        document.getElementById('search-retry')?.addEventListener('click', handleSearch);
         tvSection.classList.add('hidden');
         movieTitleElement.textContent = 'خطا در جستجو';
-        tvTitleElement.textContent = 'نتایج جستجو سریال'; // Reset
-    } finally {
-        hideLoading();
+        if (statusElement) statusElement.textContent = '';
     }
 }
-
 
 // --- Event Listeners & Initial Setup ---
 function handleSearch() {
@@ -288,22 +304,37 @@ function handleSearch() {
 }
 
 searchButton.addEventListener('click', handleSearch);
-searchInput.addEventListener('keypress', (e) => {
+searchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
         handleSearch();
     }
 });
+searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(handleSearch, 450);
+});
+searchTypeSelect.addEventListener('change', handleSearch);
+sortSelect?.addEventListener('change', handleSearch);
 
 document.addEventListener('DOMContentLoaded', async () => {
     console.log("صفحه جستجو آماده است. در حال مقداردهی اولیه سوییچر کلید...");
-    // Initialize the OMDB API key switcher before allowing searches
-    await initializeSwitcher();
+    initializeSwitcher().catch(() => {});
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get('q') || '';
+    const initialType = params.get('type');
+    if (initialType && ['all', 'movie', 'tv'].includes(initialType)) searchTypeSelect.value = initialType;
+    if (initialQuery) {
+        searchInput.value = initialQuery;
+        searchMedia(initialQuery, searchTypeSelect.value);
+    } else {
+        searchInput.focus();
+    }
 
-    movieSection.classList.add('hidden');
-    tvSection.classList.add('hidden');
-    movieTitleElement.textContent = 'نتایج جستجو فیلم';
-    tvTitleElement.textContent = 'نتایج جستجو سریال';
+    if (!initialQuery) {
+        movieSection.classList.add('hidden');
+        tvSection.classList.add('hidden');
+    }
 
     // Mobile menu toggle
     document.getElementById('menu-toggle')?.addEventListener('click', () => {
