@@ -108,6 +108,8 @@
                     استفاده از فونت <a href="https://rastikerdar.github.io/vazirmatn/" class="footer-link" target="_blank" rel="noopener">وزیرمتن</a> به یاد صابر راستی کردار
                 </p>
                 <nav class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm mb-4">
+                    <a href="/dl/" class="footer-link">دانلود اپلیکیشن</a>
+                    <span class="text-slate-600">|</span>
                     <a href="/developer/" class="footer-link">توسعه‌دهندگان</a>
                     <span class="text-slate-600">|</span>
                     <a href="/about-freemovie/" class="footer-link">درباره فیری مووی</a>
