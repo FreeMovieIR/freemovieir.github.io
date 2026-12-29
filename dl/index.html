@@ -175,6 +175,26 @@
 
         <!-- گرید دانلود -->
         <div class="download-grid" id="download-grid">
+            <!-- نسخه اندروید تی‌وی / اندروید باکس (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="android">
+                <i class="fas fa-tv text-5xl text-yellow-400 mb-3 block"></i>
+                <h3>فیری مووی تی‌وی (Android TV)</h3>
+                <p>مخصوص تلویزیون و اندروید باکس · دارای سرور ریموت و QR کد</p>
+                <a id="tv-apk-link" href="https://github.com/FreeMovieIR/freemovie-android-tv/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود آخرین نسخه (APK)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-android-tv/releases" target="_blank" rel="noopener noreferrer">همه نسخه‌ها در گیت‌هاب</a>
+                <p id="tv-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
+            <!-- اپلیکیشن ریموت گوشی (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="mobile">
+                <i class="fas fa-mobile-screen-button text-5xl text-yellow-400 mb-3 block"></i>
+                <h3>ریموت گوشی فیری مووی</h3>
+                <p>کنترل TV با QR کد، تاچ‌پد، تایپ فارسی و پخش فیلم روی تلویزیون</p>
+                <a id="remote-apk-link" href="https://github.com/FreeMovieIR/freemovie-android-tv-remote/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود آخرین نسخه (APK)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-android-tv-remote" target="_blank" rel="noopener noreferrer">سورس‌کد در گیت‌هاب</a>
+                <p id="remote-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
             <!-- نسخه اندروید -->
             <div class="download-card fade-in" data-platform="android">
                 <img src="https://freemovieir.github.io/images/android-icon.png" alt="آیکون اندروید">
@@ -293,6 +313,33 @@
                 });
             });
         });
+        // اتصال خودکار به آخرین ریلیز گیت‌هاب (لینک مستقیم APK + شماره نسخه)
+        async function hydrateLatestRelease(repo, linkId, metaId) {
+            const linkEl = document.getElementById(linkId);
+            const metaEl = document.getElementById(metaId);
+            if (!linkEl) return;
+            try {
+                const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const apk = Array.isArray(data.assets)
+                    ? data.assets.find(a => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'))
+                    : null;
+                if (apk && apk.browser_download_url) {
+                    linkEl.href = apk.browser_download_url;
+                } else if (data.html_url) {
+                    linkEl.href = data.html_url;
+                }
+                if (metaEl && data.tag_name) {
+                    const sizeMb = apk && apk.size ? ` · ${(apk.size / (1024 * 1024)).toFixed(1)} MB` : '';
+                    metaEl.textContent = `آخرین نسخه: ${data.tag_name}${sizeMb}`;
+                }
+            } catch (_) {
+                // Fallback href (/releases/latest) remains active
+            }
+        }
+        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv', 'tv-apk-link', 'tv-version-meta');
+        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv-remote', 'remote-apk-link', 'remote-version-meta');
     </script>
     <script src="/js/layout.js" defer></script>
 </body>
