@@ -800,8 +800,8 @@ a { text-decoration: none; }
 .dl-coverflow-stage {
     position: relative;
     width: 100%;
-    height: 410px;
-    perspective: 1200px;
+    height: 270px;
+    perspective: 1400px;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -809,19 +809,19 @@ a { text-decoration: none; }
 }
 
 @media (min-width: 640px) {
-    .dl-coverflow-stage { height: 490px; }
+    .dl-coverflow-stage { height: 390px; }
 }
 
 @media (min-width: 1024px) {
-    .dl-coverflow-stage { height: 540px; }
+    .dl-coverflow-stage { height: 500px; }
 }
 
 .dl-coverflow-slide {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 240px;
-    aspect-ratio: 2 / 3;
+    width: min(88vw, 420px);
+    aspect-ratio: 16 / 9;
     transform-origin: center center;
     transition:
         transform .58s cubic-bezier(.22, 1, .36, 1),
@@ -831,11 +831,11 @@ a { text-decoration: none; }
 }
 
 @media (min-width: 640px) {
-    .dl-coverflow-slide { width: 295px; }
+    .dl-coverflow-slide { width: min(76vw, 620px); }
 }
 
 @media (min-width: 1024px) {
-    .dl-coverflow-slide { width: 325px; }
+    .dl-coverflow-slide { width: min(68vw, 820px); }
 }
 
 .dl-coverflow-slide.is-active {

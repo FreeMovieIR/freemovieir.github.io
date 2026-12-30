@@ -82,6 +82,30 @@
     </section>
 
     <main class="flex-1">
+    <!-- اسلایدر جدیدترین فیلم‌ها و سریال‌های دارای لینک دانلود (بالاترین بخش سایت) -->
+    <section id="downloadable-slider-section" class="container mx-auto px-4 pt-4 pb-2">
+        <div class="section-head dl-slider-head">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <h2 class="section-title"><i class="fas fa-download text-emerald-400"></i> جدیدترین‌های آماده دانلود</h2>
+                <span class="text-xs text-slate-400">فیلم و سریال‌های دارای لینک مستقیم فعال</span>
+            </div>
+            <div class="dl-slider-filters" role="group" aria-label="فیلتر نوع محتوا">
+                <button type="button" class="dl-filter-btn is-active" data-dl-filter="all" aria-pressed="true">همه</button>
+                <button type="button" class="dl-filter-btn" data-dl-filter="movie" aria-pressed="false">فیلم</button>
+                <button type="button" class="dl-filter-btn" data-dl-filter="tv" aria-pressed="false">سریال</button>
+            </div>
+        </div>
+        <div id="downloadable-slider-container">
+            <div class="dl-coverflow-shell" aria-hidden="true">
+                <div class="dl-coverflow-stage">
+                    <div class="dl-coverflow-skeleton is-prev"></div>
+                    <div class="dl-coverflow-skeleton is-active"></div>
+                    <div class="dl-coverflow-skeleton is-next"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- اسلایدر جدیدترین فیلم‌ها -->
     <section class="container mx-auto px-4 pt-6 pb-2">
         <div class="section-head mb-3">
@@ -109,30 +133,6 @@
             <button id="close-availability" class="notice-close" aria-label="بستن اطلاعیه"><i class="fas fa-times"></i></button>
         </div>
     </div>
-
-    <!-- اسلایدر جدیدترین فیلم‌ها و سریال‌های دارای لینک دانلود -->
-    <section id="downloadable-slider-section" class="container mx-auto px-4 pt-6 pb-2">
-        <div class="section-head dl-slider-head">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                <h2 class="section-title"><i class="fas fa-download text-emerald-400"></i> جدیدترین‌های آماده دانلود</h2>
-                <span class="text-xs text-slate-400">فیلم و سریال‌های دارای لینک مستقیم فعال</span>
-            </div>
-            <div class="dl-slider-filters" role="group" aria-label="فیلتر نوع محتوا">
-                <button type="button" class="dl-filter-btn is-active" data-dl-filter="all" aria-pressed="true">همه</button>
-                <button type="button" class="dl-filter-btn" data-dl-filter="movie" aria-pressed="false">فیلم</button>
-                <button type="button" class="dl-filter-btn" data-dl-filter="tv" aria-pressed="false">سریال</button>
-            </div>
-        </div>
-        <div id="downloadable-slider-container">
-            <div class="dl-coverflow-shell" aria-hidden="true">
-                <div class="dl-coverflow-stage">
-                    <div class="dl-coverflow-skeleton is-prev"></div>
-                    <div class="dl-coverflow-skeleton is-active"></div>
-                    <div class="dl-coverflow-skeleton is-next"></div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- بخش فیلم‌های جدید -->
     <section class="container mx-auto px-4 py-8">
