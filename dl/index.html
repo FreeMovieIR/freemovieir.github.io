@@ -185,6 +185,16 @@
                 <p id="tv-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
             </div>
 
+            <!-- نسخه اندروید موبایل (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="mobile android">
+                <i class="fas fa-mobile-screen text-5xl text-yellow-400 mb-3 block"></i>
+                <h3>فیری مووی اندروید (موبایل)</h3>
+                <p>مخصوص گوشی و تبلت اندروید · ناوبری پایینی، ژست‌های لمسی و پخش آفلاین</p>
+                <a id="mobile-apk-link" href="https://github.com/FreeMovieIR/freemovie-android/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود مستقیم آخرین نسخه (APK)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-android/releases" target="_blank" rel="noopener noreferrer">همه نسخه‌ها در گیت‌هاب</a>
+                <p id="mobile-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
             <!-- اپلیکیشن ریموت گوشی (همیشه آخرین نسخه از گیت‌هاب) -->
             <div class="download-card fade-in" data-platform="mobile">
                 <i class="fas fa-mobile-screen-button text-5xl text-yellow-400 mb-3 block"></i>
@@ -203,7 +213,7 @@
                 <a href="https://play.google.com/store/apps/details?id=com.freemovie" target="_blank">گوگل پلی</a>
                 <a href="https://cafebazaar.ir/app/com.freemovie" target="_blank">کافه بازار</a>
                 <a href="https://myket.ir/app/com.freemovie" target="_blank">مایکت</a>
-                <a href="https://freemovie.ir/download/android.apk" target="_blank" class="special">دانلود مستقیم (APK)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-android/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود مستقیم (APK)</a>
             </div>
 
             <!-- نسخه ویندوز -->
@@ -222,7 +232,7 @@
                 <p>برای همه گوشی‌های اندرویدی</p>
                 <a href="https://play.google.com/store/apps/details?id=com.freemovie" target="_blank">گوگل پلی</a>
                 <a href="https://cafebazaar.ir/app/com.freemovie" target="_blank">کافه بازار</a>
-                <a href="https://freemovie.ir/download/android.apk" target="_blank" class="special">دانلود مستقیم (APK)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-android/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود مستقیم (APK)</a>
             </div>
             <div class="download-card fade-in" data-platform="mobile">
                 <img src="https://freemovieir.github.io/images/ios-icon.png" alt="آیکون iOS">
@@ -304,9 +314,10 @@
                 button.classList.add('active');
                 const tab = button.getAttribute('data-tab');
                 downloadCards.forEach(card => {
-                    const platform = card.getAttribute('data-platform');
-                    card.style.display = tab === 'all' || tab === platform ? 'block' : 'none';
-                    if (tab === 'all' || tab === platform) {
+                    const platforms = (card.getAttribute('data-platform') || '').split(/\s+/).filter(Boolean);
+                    const visible = tab === 'all' || platforms.includes(tab);
+                    card.style.display = visible ? 'block' : 'none';
+                    if (visible) {
                         card.classList.remove('fade-in');
                         setTimeout(() => card.classList.add('fade-in'), 10);
                     }
@@ -339,6 +350,7 @@
             }
         }
         hydrateLatestRelease('FreeMovieIR/freemovie-android-tv', 'tv-apk-link', 'tv-version-meta');
+        hydrateLatestRelease('FreeMovieIR/freemovie-android', 'mobile-apk-link', 'mobile-version-meta');
         hydrateLatestRelease('FreeMovieIR/freemovie-android-tv-remote', 'remote-apk-link', 'remote-version-meta');
     </script>
     <script src="/js/layout.js" defer></script>
