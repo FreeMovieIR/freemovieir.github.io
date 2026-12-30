@@ -60,17 +60,29 @@
             return `<a href="${item.href}" class="nav-link${activeClass}" aria-label="${item.label}" title="${item.label}"${active ? ' aria-current="page"' : ''}><i class="fas ${item.icon}" aria-hidden="true"></i><span class="nav-label">${item.label}</span></a>`;
         }).join('');
 
+        const mobileNavHtml = navItems.map(item => {
+            const active = isPathActive(item.href);
+            const activeClass = active ? ' bg-slate-700/80 text-amber-400 font-bold' : ' text-slate-200 hover:bg-slate-700/50';
+            return `<a href="${item.href}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition${activeClass}"${active ? ' aria-current="page"' : ''}><i class="fas ${item.icon} w-5 text-center" aria-hidden="true"></i><span>${item.label}</span></a>`;
+        }).join('');
+
         const headerHtml = `
-            <div class="container mx-auto flex items-center justify-between gap-2 px-3 sm:px-4 h-16">
-                <a href="/" class="flex items-center gap-2 shrink-0 select-none">
-                    <img src="/logo.png" alt="لوگوی فیری مووی" class="h-9 w-auto">
-                    <span class="font-extrabold text-base sm:text-lg text-white">فیری مووی</span>
+            <div class="container mx-auto flex items-center justify-between gap-4 px-3 sm:px-4 h-16">
+                <a href="/" class="flex items-center gap-2 shrink-0 select-none z-10">
+                    <img src="/logo.png" alt="لوگوی فیری مووی" class="h-8 sm:h-9 w-auto shrink-0">
+                    <span class="font-extrabold text-base sm:text-lg text-white whitespace-nowrap">فیری مووی</span>
                 </a>
-                <nav class="flex items-center gap-1 sm:gap-2" aria-label="ناوبری اصلی">
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2 min-w-0" aria-label="ناوبری اصلی">
                     ${navHtml}
-                    <button id="theme-toggle" class="nav-link" aria-label="تغییر تم" title="تغییر تم" type="button"><i class="fas fa-sun"></i></button>
                 </nav>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="theme-toggle" class="nav-link" aria-label="تغییر تم" title="تغییر تم" type="button"><i class="fas fa-sun"></i></button>
+                    <button id="mobile-menu-toggle" class="nav-link md:hidden" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-nav-menu" title="منو" type="button"><i class="fas fa-bars"></i></button>
+                </div>
             </div>
+            <nav id="mobile-nav-menu" class="hidden md:hidden border-t border-slate-700/70 bg-slate-900/95 backdrop-blur-md px-3 py-3 space-y-1 shadow-xl" aria-label="منوی موبایل">
+                ${mobileNavHtml}
+            </nav>
         `;
 
         let headerEl = document.getElementById('site-header');
@@ -93,6 +105,17 @@
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) {
             themeBtn.addEventListener('click', toggleTheme);
+        }
+
+        const mobileToggle = document.getElementById('mobile-menu-toggle');
+        const mobileMenu = document.getElementById('mobile-nav-menu');
+        if (mobileToggle && mobileMenu) {
+            mobileToggle.addEventListener('click', function () {
+                const isOpen = !mobileMenu.classList.toggle('hidden');
+                mobileToggle.setAttribute('aria-expanded', String(isOpen));
+                mobileToggle.setAttribute('aria-label', isOpen ? 'بستن منو' : 'باز کردن منو');
+                mobileToggle.innerHTML = `<i class="fas fa-${isOpen ? 'times' : 'bars'}" aria-hidden="true"></i>`;
+            });
         }
     }
 
