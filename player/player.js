@@ -1572,6 +1572,15 @@
         });
         v.addEventListener('error', () => {
             if (!state.currentUrl) return;
+            const isMixedContent = window.location.protocol === 'https:' && /^http:\/\//i.test(state.currentUrl);
+            if (isMixedContent) {
+                showError(
+                    'محدودیت امنیتی مرورگر (HTTP روی HTTPS)',
+                    'این سایت روی HTTPS اجرا می‌شود اما سرور این فایل فقط از HTTP پشتیبانی می‌کند و مرورگر پخش مستقیم آن را به‌صورت خودکار مسدود می‌کند (Mixed Content). از دکمه دانلود استفاده کنید یا لینک را در اپلیکیشن اندروید فیری مووی / VLC باز کنید.',
+                    state.currentUrl
+                );
+                return;
+            }
             const code = v.error?.code || 0;
             // Auto-reconnect on transient network/unknown errors before showing blocking card
             if ((code === 2 || code === 0) && tryAutoReconnect()) return;
