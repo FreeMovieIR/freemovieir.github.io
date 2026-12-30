@@ -166,13 +166,11 @@
         saveToCache,
         friendlyError,
         getMetadataLanguage() {
-            const saved = localStorage.getItem('metadataLanguage');
-            return saved === 'fa-IR' ? 'fa-IR' : 'en-US';
+            return 'fa-IR';
         },
-        setMetadataLanguage(lang) {
-            const normalized = lang === 'fa-IR' ? 'fa-IR' : 'en-US';
-            localStorage.setItem('metadataLanguage', normalized);
-            return normalized;
+        setMetadataLanguage() {
+            localStorage.setItem('metadataLanguage', 'fa-IR');
+            return 'fa-IR';
         },
         tmdbUrl(path, params = {}) {
             const userKey = localStorage.getItem('userTmdbToken');

@@ -56,22 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('تمامی توکن‌ها با موفقیت حذف شدند.');
     });
 
-    // زبان عنوان و پوستر فیلم‌ها (پیش‌فرض انگلیسی)
-    const langRadios = document.querySelectorAll('input[name="metadata-language"]');
-    const langStatus = document.getElementById('metadata-language-status');
-    const savedLang = localStorage.getItem('metadataLanguage') === 'fa-IR' ? 'fa-IR' : 'en-US';
-    langRadios.forEach((radio) => {
-        radio.checked = radio.value === savedLang;
-        radio.addEventListener('change', () => {
-            if (!radio.checked) return;
-            const nextLang = radio.value === 'fa-IR' ? 'fa-IR' : 'en-US';
-            localStorage.setItem('metadataLanguage', nextLang);
-            if (langStatus) {
-                langStatus.textContent = nextLang === 'fa-IR'
-                    ? 'ذخیره شد: عنوان و پوستر فیلم‌ها فارسی بارگذاری می‌شود.'
-                    : 'ذخیره شد: عنوان و پوستر فیلم‌ها انگلیسی بارگذاری می‌شود.';
-                langStatus.className = 'mt-3 text-sm text-green-400';
-            }
-        });
-    });
+    // زبان خلاصه داستان و توضیحات همیشه فارسی است و قابل تغییر نیست
+    localStorage.setItem('metadataLanguage', 'fa-IR');
 });
