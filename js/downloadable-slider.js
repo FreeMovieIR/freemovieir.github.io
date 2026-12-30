@@ -4,7 +4,7 @@
     const LIST_TTL_MS = 1000 * 60 * 30; // 30m
     const DETAIL_TTL_MS = 1000 * 60 * 30; // 30m
     const TMDB_TTL_MS = 1000 * 60 * 60 * 12; // 12h
-    const RESOLVED_CACHE_KEY = 'fmc_dl_slider_v1';
+    const RESOLVED_CACHE_KEY = 'fmc_dl_slider_v2';
     const DEFAULT_LIMIT = 14;
     const MAX_CANDIDATES = 24;
     const CONCURRENCY = 4;
@@ -177,7 +177,7 @@
                 quality: 'آماده دانلود',
                 badgeText: item.filesCount ? `${item.filesCount} لینک` : 'فعال',
                 overview: item.overview || '',
-                poster: buildTmdbPoster(item.poster, 'w500')
+                poster: buildTmdbPoster(item.backdrop || item.poster, item.backdrop ? 'w780' : 'w500')
             }));
     }
 
@@ -226,7 +226,7 @@
                 try {
                     const findUrl = client.tmdbUrl(`find/${encodeURIComponent(imdbId)}`, {
                         external_source: 'imdb_id',
-                        language: (client.getMetadataLanguage?.() || 'en-US')
+                        language: 'en-US'
                     });
                     const found = await this.fetchJson(findUrl, TMDB_TTL_MS);
                     const bucket = mediaType === 'tv' ? found?.tv_results : found?.movie_results;
@@ -242,7 +242,7 @@
                 const searchPath = mediaType === 'tv' ? 'search/tv' : 'search/movie';
                 const params = {
                     query: String(candidate.title || '').trim(),
-                    language: (client.getMetadataLanguage?.() || 'en-US')
+                    language: 'en-US'
                 };
                 const year = String(candidate.release || '').slice(0, 4);
                 if (/^\d{4}$/.test(year)) {
@@ -279,9 +279,11 @@
             const rawTitle = tmdb.title || tmdb.name || candidate.title || '';
             const rawDate = tmdb.release_date || tmdb.first_air_date || candidate.release || '';
             const rawRating = Number(tmdb.vote_average) || Number(candidate.imdb_rating) || 0;
-            const poster = tmdb.poster_path
-                ? buildTmdbPoster(tmdb.poster_path, 'w500')
-                : safeUrl(candidate.poster_url || candidate.thumbnail_url);
+            const poster = tmdb.backdrop_path
+                ? buildTmdbPoster(tmdb.backdrop_path, 'w780')
+                : (tmdb.poster_path
+                    ? buildTmdbPoster(tmdb.poster_path, 'w500')
+                    : safeUrl(candidate.backdrop_url || candidate.poster_url || candidate.thumbnail_url));
             const overview = String(tmdb.overview || '').trim();
 
             return {
