@@ -8,6 +8,7 @@
     const DEFAULT_LIMIT = 14;
     const MAX_CANDIDATES = 24;
     const CONCURRENCY = 4;
+    const AUTOPLAY_MS = 6500;
 
     function apiUrl(endpoint, extra) {
         return `${DIRECT_API_BASE}${endpoint}?api_secret_key=${DIRECT_API_KEY}&&version=4.5.0&&sp=1&&country=IR${extra ? `&&${extra}` : ''}`;
@@ -175,8 +176,21 @@
                     : '',
                 quality: 'آماده دانلود',
                 badgeText: item.filesCount ? `${item.filesCount} لینک` : 'فعال',
-                poster: buildTmdbPoster(item.poster, 'w342')
+                overview: item.overview || '',
+                poster: buildTmdbPoster(item.poster, 'w500')
             }));
+    }
+
+    function getSlidePositionClass(index, activeIndex, total) {
+        if (total <= 0) return 'is-hidden';
+        if (index === activeIndex) return 'is-active';
+        if (total === 1) return 'is-hidden';
+        const diff = (index - activeIndex + total) % total;
+        if (diff === 1) return 'is-next';
+        if (diff === total - 1) return 'is-prev';
+        if (diff === 2) return 'is-far-next';
+        if (diff === total - 2) return 'is-far-prev';
+        return 'is-hidden';
     }
 
     class DownloadableSlider {
@@ -184,8 +198,13 @@
             this.container = document.getElementById(containerId);
             if (!this.container) return;
             this.limit = options.limit || DEFAULT_LIMIT;
+            this.autoplayInterval = options.autoplayInterval || AUTOPLAY_MS;
             this.filter = 'all';
             this.items = [];
+            this.visibleItems = [];
+            this.currentIndex = 0;
+            this.timer = null;
+            this.isPaused = false;
             this.init();
         }
 
@@ -261,8 +280,9 @@
             const rawDate = tmdb.release_date || tmdb.first_air_date || candidate.release || '';
             const rawRating = Number(tmdb.vote_average) || Number(candidate.imdb_rating) || 0;
             const poster = tmdb.poster_path
-                ? buildTmdbPoster(tmdb.poster_path, 'w342')
+                ? buildTmdbPoster(tmdb.poster_path, 'w500')
                 : safeUrl(candidate.poster_url || candidate.thumbnail_url);
+            const overview = String(tmdb.overview || '').trim();
 
             return {
                 id: tmdb.id,
@@ -274,6 +294,7 @@
                 quality: String(candidate.video_quality || '').trim() || 'لینک مستقیم',
                 badgeText: availability.badgeText,
                 linksCount: availability.linksCount,
+                overview,
                 poster: poster || (window.FreeMovieConfig?.defaultPosterSmall || '/images/default-freemovie-300.png')
             };
         }
@@ -348,6 +369,7 @@
                     const next = btn.getAttribute('data-dl-filter') || 'all';
                     if (next === this.filter) return;
                     this.filter = next;
+                    this.currentIndex = 0;
                     buttons.forEach(b => {
                         const active = b.getAttribute('data-dl-filter') === this.filter;
                         b.classList.toggle('is-active', active);
@@ -355,18 +377,23 @@
                     });
                     this.render();
                     this.bindControls();
+                    this.restartAutoplay();
                 });
             });
         }
 
         render() {
             const visible = filterItemsByType(this.items, this.filter);
+            this.visibleItems = visible;
             if (!visible.length) {
+                this.stopAutoplay();
                 this.container.innerHTML = `<p class="dl-slider-empty">موردی در این دسته‌بندی موجود نیست.</p>`;
                 return;
             }
+            if (this.currentIndex >= visible.length) this.currentIndex = 0;
 
-            const cardsHtml = visible.map(item => {
+            const total = visible.length;
+            const slidesHtml = visible.map((item, idx) => {
                 const isTv = item.type === 'tv';
                 const href = isTv
                     ? `/series/index.html?id=${encodeURIComponent(String(item.id))}`
@@ -379,65 +406,187 @@
                 const safeBadge = escapeHtml(item.badgeText);
                 const typeLabel = isTv ? 'سریال' : 'فیلم';
                 const typeClass = isTv ? 'is-tv' : 'is-movie';
+                const posClass = getSlidePositionClass(idx, this.currentIndex, total);
+                const isActive = idx === this.currentIndex;
 
                 return `
-                    <a href="${href}" class="dl-slider-card" aria-label="${safeTitle} — ${typeLabel} — آماده دانلود">
-                        <div class="dl-slider-poster-wrap">
-                            <img src="${safePoster}" alt="${safeTitle}" loading="lazy" class="dl-slider-poster" onerror="this.onerror=null;this.src='/images/default-freemovie-300.png';">
-                            <span class="dl-slider-type ${typeClass}">${typeLabel}</span>
-                            <span class="dl-slider-status"><i class="fas fa-check-circle" aria-hidden="true"></i> ${safeBadge}</span>
-                            ${safeRating ? `<span class="dl-slider-rating"><i class="fas fa-star" aria-hidden="true"></i> ${safeRating}</span>` : ''}
-                        </div>
-                        <div class="dl-slider-meta">
-                            <h3 class="dl-slider-title" title="${safeTitle}">${safeTitle}</h3>
-                            <div class="dl-slider-sub">
-                                ${safeYear ? `<span>${safeYear}</span>` : ''}
-                                <span class="dl-slider-quality">${safeQuality}</span>
+                    <article class="dl-coverflow-slide ${posClass}" data-cf-index="${idx}" aria-hidden="${isActive ? 'false' : 'true'}">
+                        <a href="${href}" class="dl-coverflow-card" data-cf-link="${idx}" tabindex="${isActive ? '0' : '-1'}" aria-label="${safeTitle} — ${typeLabel} — آماده دانلود">
+                            <img src="${safePoster}" alt="${safeTitle}" loading="${idx <= 2 || idx === total - 1 ? 'eager' : 'lazy'}" class="dl-coverflow-poster" onerror="this.onerror=null;this.src='/images/default-freemovie-300.png';">
+                            <div class="dl-coverflow-scrim" aria-hidden="true"></div>
+                            <div class="dl-coverflow-top">
+                                <span class="dl-slider-type ${typeClass}">${typeLabel}</span>
+                                ${safeRating ? `<span class="dl-slider-rating"><i class="fas fa-star" aria-hidden="true"></i> ${safeRating}</span>` : ''}
                             </div>
-                        </div>
-                    </a>
+                            <div class="dl-coverflow-bottom">
+                                <div class="dl-coverflow-badges">
+                                    <span class="dl-coverflow-ready"><i class="fas fa-check-circle" aria-hidden="true"></i> ${safeBadge}</span>
+                                    ${safeYear ? `<span class="dl-coverflow-pill">${safeYear}</span>` : ''}
+                                    <span class="dl-coverflow-pill">${safeQuality}</span>
+                                </div>
+                                <h3 class="dl-coverflow-title" title="${safeTitle}">${safeTitle}</h3>
+                                <span class="dl-coverflow-cta">
+                                    <i class="fas fa-download" aria-hidden="true"></i> دانلود و مشاهده
+                                </span>
+                            </div>
+                        </a>
+                    </article>
                 `;
             }).join('');
 
+            const dotsHtml = visible.map((item, idx) => `
+                <button type="button" class="dl-coverflow-dot ${idx === this.currentIndex ? 'is-active' : ''}" data-cf-dot="${idx}" aria-label="اسلاید ${idx + 1}: ${escapeHtml(item.title)}" aria-current="${idx === this.currentIndex ? 'true' : 'false'}"></button>
+            `).join('');
+
             this.container.innerHTML = `
-                <div class="dl-slider-shell" role="region" aria-roledescription="carousel" aria-label="اسلایدر جدیدترین فیلم و سریال‌های دارای لینک دانلود">
-                    <button type="button" class="dl-slider-nav dl-slider-prev" aria-label="قبلی">
-                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                    </button>
-                    <div class="dl-slider-track" tabindex="0">
-                        ${cardsHtml}
+                <div class="dl-coverflow-shell" role="region" aria-roledescription="carousel" aria-label="اسلایدر جدیدترین فیلم و سریال‌های دارای لینک دانلود" tabindex="0">
+                    <div class="dl-coverflow-stage">
+                        ${slidesHtml}
+                        ${total > 1 ? `
+                            <button type="button" class="dl-coverflow-nav dl-coverflow-prev" aria-label="قبلی">
+                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="dl-coverflow-nav dl-coverflow-next" aria-label="بعدی">
+                                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                            </button>
+                        ` : ''}
                     </div>
-                    <button type="button" class="dl-slider-nav dl-slider-next" aria-label="بعدی">
-                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
-                    </button>
+                    ${total > 1 ? `
+                        <div class="dl-coverflow-footer">
+                            <div class="dl-coverflow-dots">${dotsHtml}</div>
+                            <span class="dl-coverflow-counter" aria-live="polite">${this.currentIndex + 1} / ${total}</span>
+                        </div>
+                    ` : ''}
                 </div>
             `;
         }
 
+        updateActiveState() {
+            const total = this.visibleItems.length;
+            if (!total) return;
+            const slides = this.container.querySelectorAll('.dl-coverflow-slide');
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('is-active', 'is-prev', 'is-next', 'is-far-prev', 'is-far-next', 'is-hidden');
+                const posClass = getSlidePositionClass(idx, this.currentIndex, total);
+                slide.classList.add(posClass);
+                const isActive = idx === this.currentIndex;
+                slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+                const link = slide.querySelector('[data-cf-link]');
+                if (link) link.setAttribute('tabindex', isActive ? '0' : '-1');
+            });
+
+            const dots = this.container.querySelectorAll('.dl-coverflow-dot');
+            dots.forEach((dot, idx) => {
+                const isActive = idx === this.currentIndex;
+                dot.classList.toggle('is-active', isActive);
+                dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+            });
+
+            const counter = this.container.querySelector('.dl-coverflow-counter');
+            if (counter) counter.textContent = `${this.currentIndex + 1} / ${total}`;
+        }
+
+        goTo(index) {
+            const total = this.visibleItems.length;
+            if (!total) return;
+            this.currentIndex = ((index % total) + total) % total;
+            this.updateActiveState();
+        }
+
+        next() {
+            this.goTo(this.currentIndex + 1);
+        }
+
+        prev() {
+            this.goTo(this.currentIndex - 1);
+        }
+
+        startAutoplay() {
+            this.stopAutoplay();
+            if (this.isPaused || this.visibleItems.length <= 1) return;
+            this.timer = setInterval(() => this.next(), this.autoplayInterval);
+        }
+
+        stopAutoplay() {
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+        }
+
+        restartAutoplay() {
+            this.stopAutoplay();
+            this.startAutoplay();
+        }
+
         bindControls() {
-            const track = this.container.querySelector('.dl-slider-track');
-            const prevBtn = this.container.querySelector('.dl-slider-prev');
-            const nextBtn = this.container.querySelector('.dl-slider-next');
-            if (!track) return;
+            const shell = this.container.querySelector('.dl-coverflow-shell');
+            const prevBtn = this.container.querySelector('.dl-coverflow-prev');
+            const nextBtn = this.container.querySelector('.dl-coverflow-next');
+            const dots = this.container.querySelectorAll('.dl-coverflow-dot');
+            const links = this.container.querySelectorAll('[data-cf-link]');
+            if (!shell) return;
 
-            const scrollByStep = (direction) => {
-                const step = Math.max(track.clientWidth * 0.75, 260);
-                // RTL scroll direction: negative moves visually left (next items)
-                track.scrollBy({ left: direction * -step, behavior: 'smooth' });
-            };
+            if (prevBtn) prevBtn.addEventListener('click', () => { this.prev(); this.restartAutoplay(); });
+            if (nextBtn) nextBtn.addEventListener('click', () => { this.next(); this.restartAutoplay(); });
 
-            if (prevBtn) prevBtn.addEventListener('click', () => scrollByStep(-1));
-            if (nextBtn) nextBtn.addEventListener('click', () => scrollByStep(1));
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const idx = parseInt(dot.getAttribute('data-cf-dot'), 10);
+                    this.goTo(idx);
+                    this.restartAutoplay();
+                });
+            });
 
-            track.addEventListener('keydown', (e) => {
+            links.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const idx = parseInt(link.getAttribute('data-cf-link'), 10);
+                    if (idx !== this.currentIndex) {
+                        e.preventDefault();
+                        this.goTo(idx);
+                        this.restartAutoplay();
+                    }
+                });
+            });
+
+            shell.addEventListener('keydown', (e) => {
                 if (e.key === 'ArrowLeft') {
                     e.preventDefault();
-                    scrollByStep(1);
+                    this.next();
+                    this.restartAutoplay();
                 } else if (e.key === 'ArrowRight') {
                     e.preventDefault();
-                    scrollByStep(-1);
+                    this.prev();
+                    this.restartAutoplay();
                 }
             });
+
+            shell.addEventListener('mouseenter', () => { this.isPaused = true; this.stopAutoplay(); });
+            shell.addEventListener('mouseleave', () => { this.isPaused = false; this.startAutoplay(); });
+            shell.addEventListener('focusin', () => { this.isPaused = true; this.stopAutoplay(); });
+            shell.addEventListener('focusout', (e) => {
+                if (!shell.contains(e.relatedTarget)) {
+                    this.isPaused = false;
+                    this.startAutoplay();
+                }
+            });
+
+            let touchStartX = 0;
+            shell.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                this.stopAutoplay();
+            }, { passive: true });
+
+            shell.addEventListener('touchend', (e) => {
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) this.prev();
+                    else this.next();
+                }
+                if (!this.isPaused) this.startAutoplay();
+            }, { passive: true });
+
+            this.startAutoplay();
         }
     }
 
@@ -448,7 +597,8 @@
         countAvailableSeriesEpisodes,
         extractAvailability,
         mergeAndRankCandidates,
-        filterItemsByType
+        filterItemsByType,
+        getSlidePositionClass
     };
 
     window.DownloadableSlider = DownloadableSlider;

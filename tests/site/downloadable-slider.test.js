@@ -119,3 +119,25 @@ test('escapeHtml neutralizes HTML special characters', () => {
     `&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&#39;&amp;`
   );
 });
+
+test('getSlidePositionClass positions active, prev, next, and far slides circularly', () => {
+  const { getSlidePositionClass } = loadHelpers();
+  assert.equal(getSlidePositionClass(0, 0, 5), 'is-active');
+  assert.equal(getSlidePositionClass(1, 0, 5), 'is-next');
+  assert.equal(getSlidePositionClass(4, 0, 5), 'is-prev');
+  assert.equal(getSlidePositionClass(2, 0, 5), 'is-far-next');
+  assert.equal(getSlidePositionClass(3, 0, 5), 'is-far-prev');
+  assert.equal(getSlidePositionClass(3, 0, 8), 'is-hidden');
+  assert.equal(getSlidePositionClass(0, 0, 1), 'is-active');
+});
+
+test('homepage uses vertical coverflow skeleton and high-res poster sizing', () => {
+  const home = read('index.html');
+  assert.match(home, /dl-coverflow-stage/);
+  assert.match(home, /dl-coverflow-skeleton is-prev/);
+  assert.match(home, /dl-coverflow-skeleton is-active/);
+  assert.match(home, /dl-coverflow-skeleton is-next/);
+  const js = read('js/downloadable-slider.js');
+  assert.match(js, /'w500'/);
+  assert.match(js, /dl-coverflow-slide/);
+});
