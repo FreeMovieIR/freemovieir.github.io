@@ -923,6 +923,16 @@
             showToast('تقویت صدا: عادی');
             return;
         }
+        try {
+            if (state.currentUrl) {
+                const mediaOrigin = new URL(state.currentUrl, window.location.href).origin;
+                if (mediaOrigin !== window.location.origin) {
+                    state.audioBoostFailed = true;
+                }
+            }
+        } catch {
+            // ignore
+        }
         if (state.audioBoostFailed) {
             showToast('تقویت صدا برای این سرور به‌دلیل محدودیت مرورگر فعال نمی‌شود');
             return;
