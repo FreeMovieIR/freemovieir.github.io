@@ -695,3 +695,280 @@ a { text-decoration: none; }
     .detail-section h2 { font-size: 1.1rem; }
     #download-links a, #download-links button { width: 100%; text-align: center; justify-content: center; }
 }
+
+/* ===== اسلایدر جدیدترین‌های آماده دانلود ===== */
+.dl-slider-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .9rem;
+}
+
+.dl-slider-filters {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.dl-filter-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    padding: .32rem .85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.dl-filter-btn:hover {
+    color: var(--text);
+}
+
+.dl-filter-btn.is-active {
+    background: #10b981;
+    color: #022c22;
+}
+
+.dl-filter-btn:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+}
+
+.dl-slider-shell {
+    position: relative;
+}
+
+.dl-slider-track {
+    display: flex;
+    gap: .95rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: .35rem .15rem .85rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.dl-slider-track::-webkit-scrollbar {
+    display: none;
+}
+
+.dl-slider-track:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 4px;
+    border-radius: 1rem;
+}
+
+.dl-slider-card {
+    flex: 0 0 156px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    overflow: hidden;
+    color: var(--text);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+@media (min-width: 640px) {
+    .dl-slider-card { flex: 0 0 176px; }
+}
+
+@media (min-width: 1024px) {
+    .dl-slider-card { flex: 0 0 188px; }
+}
+
+.dl-slider-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(16, 185, 129, .65);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .28);
+}
+
+.dl-slider-card:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+}
+
+.dl-slider-poster-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    background: var(--bg-soft);
+    overflow: hidden;
+}
+
+.dl-slider-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .35s ease;
+}
+
+.dl-slider-card:hover .dl-slider-poster {
+    transform: scale(1.04);
+}
+
+.dl-slider-type,
+.dl-slider-status,
+.dl-slider-rating {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: .28rem;
+    font-size: .68rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: .3rem .5rem;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.dl-slider-type {
+    top: .5rem;
+    right: .5rem;
+    color: #fff;
+    background: rgba(15, 23, 42, .8);
+    border: 1px solid rgba(255, 255, 255, .18);
+}
+
+.dl-slider-type.is-movie {
+    background: rgba(245, 158, 11, .9);
+    color: #0f172a;
+    border-color: transparent;
+}
+
+.dl-slider-type.is-tv {
+    background: rgba(14, 165, 233, .92);
+    color: #082f49;
+    border-color: transparent;
+}
+
+.dl-slider-rating {
+    top: .5rem;
+    left: .5rem;
+    background: rgba(2, 6, 23, .82);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, .35);
+}
+
+.dl-slider-status {
+    bottom: .5rem;
+    right: .5rem;
+    background: rgba(6, 78, 59, .9);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, .45);
+}
+
+.dl-slider-meta {
+    padding: .65rem .72rem .72rem;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.dl-slider-title {
+    font-size: .84rem;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+}
+
+.dl-slider-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    font-size: .72rem;
+    color: var(--text-muted);
+}
+
+.dl-slider-quality {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #34d399;
+    font-weight: 700;
+}
+
+body:not(.dark) .dl-slider-quality {
+    color: #059669;
+}
+
+.dl-slider-nav {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    z-index: 15;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, .85);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+    transition: background-color .2s, transform .2s;
+}
+
+.dl-slider-nav:hover {
+    background: #10b981;
+    color: #022c22;
+}
+
+.dl-slider-prev { right: -.6rem; }
+.dl-slider-next { left: -.6rem; }
+
+@media (min-width: 640px) {
+    .dl-slider-nav { display: inline-flex; }
+}
+
+.dl-slider-skeleton {
+    flex: 0 0 156px;
+    height: 280px;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: dlSliderPulse 1.4s ease-in-out infinite;
+    border: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+    .dl-slider-skeleton { flex: 0 0 176px; height: 310px; }
+}
+
+@media (min-width: 1024px) {
+    .dl-slider-skeleton { flex: 0 0 188px; height: 330px; }
+}
+
+@keyframes dlSliderPulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.dl-slider-empty {
+    padding: 1.5rem;
+    text-align: center;
+    border-radius: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: .9rem;
+}

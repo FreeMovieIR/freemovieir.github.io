@@ -110,6 +110,33 @@
         </div>
     </div>
 
+    <!-- اسلایدر جدیدترین فیلم‌ها و سریال‌های دارای لینک دانلود -->
+    <section id="downloadable-slider-section" class="container mx-auto px-4 pt-6 pb-2">
+        <div class="section-head dl-slider-head">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <h2 class="section-title"><i class="fas fa-download text-emerald-400"></i> جدیدترین‌های آماده دانلود</h2>
+                <span class="text-xs text-slate-400">فیلم و سریال‌های دارای لینک مستقیم فعال</span>
+            </div>
+            <div class="dl-slider-filters" role="group" aria-label="فیلتر نوع محتوا">
+                <button type="button" class="dl-filter-btn is-active" data-dl-filter="all" aria-pressed="true">همه</button>
+                <button type="button" class="dl-filter-btn" data-dl-filter="movie" aria-pressed="false">فیلم</button>
+                <button type="button" class="dl-filter-btn" data-dl-filter="tv" aria-pressed="false">سریال</button>
+            </div>
+        </div>
+        <div id="downloadable-slider-container">
+            <div class="dl-slider-shell" aria-hidden="true">
+                <div class="dl-slider-track">
+                    <div class="dl-slider-skeleton"></div>
+                    <div class="dl-slider-skeleton"></div>
+                    <div class="dl-slider-skeleton"></div>
+                    <div class="dl-slider-skeleton"></div>
+                    <div class="dl-slider-skeleton"></div>
+                    <div class="dl-slider-skeleton"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- بخش فیلم‌های جدید -->
     <section class="container mx-auto px-4 py-8">
         <div class="section-head">
@@ -218,6 +245,7 @@
     <script src="apiKeySwitcher.js"></script>
     <script src="script.js" defer></script>
     <script src="js/slider.js" defer></script>
+    <script src="js/downloadable-slider.js" defer></script>
     <script src="js/layout.js" defer></script>
 </body>
 </html>
