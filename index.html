@@ -244,5 +244,52 @@
     <script src="js/slider.js" defer></script>
     <script src="js/downloadable-slider.js" defer></script>
     <script src="js/layout.js" defer></script>
+    <script>
+        (function () {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                let name = params.get('tg_name') || '';
+                let username = params.get('tg_username') || '';
+                let photo = params.get('tg_photo') || '';
+                if (name || username) {
+                    sessionStorage.setItem('fm_tg_user', JSON.stringify({ name, username, photo }));
+                } else {
+                    const saved = JSON.parse(sessionStorage.getItem('fm_tg_user') || 'null');
+                    if (saved) {
+                        name = saved.name || '';
+                        username = saved.username || '';
+                        photo = saved.photo || '';
+                    }
+                }
+                if (!name && !username) return;
+                const badge = document.createElement('div');
+                badge.id = 'fm-tg-user-badge';
+                badge.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(16,185,129,0.45);color:#f8fafc;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.4);direction:rtl;';
+                const avatar = document.createElement('div');
+                avatar.style.cssText = 'width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e50914,#ff6b6b);display:grid;place-items:center;font-weight:700;font-size:11px;overflow:hidden;flex-shrink:0;';
+                if (photo && /^https:\/\//.test(photo)) {
+                    const img = document.createElement('img');
+                    img.src = photo;
+                    img.alt = '';
+                    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                    avatar.appendChild(img);
+                } else {
+                    avatar.textContent = (name || username || 'T').charAt(0).toUpperCase();
+                }
+                const meta = document.createElement('div');
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:700;line-height:1.2;';
+                title.textContent = name || ('@' + username);
+                const sub = document.createElement('div');
+                sub.style.cssText = 'font-size:10px;color:#6ee7b7;line-height:1.2;';
+                sub.textContent = username ? 'وارد شده • @' + username : 'وارد شده از تلگرام';
+                meta.appendChild(title);
+                meta.appendChild(sub);
+                badge.appendChild(avatar);
+                badge.appendChild(meta);
+                document.body.appendChild(badge);
+            } catch (_) {}
+        })();
+    </script>
 </body>
 </html>
