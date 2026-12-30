@@ -165,11 +165,20 @@
         getFromCache,
         saveToCache,
         friendlyError,
+        getMetadataLanguage() {
+            const saved = localStorage.getItem('metadataLanguage');
+            return saved === 'fa-IR' ? 'fa-IR' : 'en-US';
+        },
+        setMetadataLanguage(lang) {
+            const normalized = lang === 'fa-IR' ? 'fa-IR' : 'en-US';
+            localStorage.setItem('metadataLanguage', normalized);
+            return normalized;
+        },
         tmdbUrl(path, params = {}) {
             const userKey = localStorage.getItem('userTmdbToken');
             const searchParams = new URLSearchParams({
                 api_key: userKey || config.tmdbApiKey,
-                language: config.defaultLanguage || 'fa-IR',
+                language: this.getMetadataLanguage(),
                 ...params
             });
             return `https://api.themoviedb.org/3/${path.replace(/^\/+/, '')}?${searchParams.toString()}`;

@@ -1,7 +1,7 @@
 
 // --- Configuration Constants ---
 const apiKey = '1dc4cbf81f0accf4fa108820d551dafc'; // TMDb API key (Replace with your key)
-const language = 'fa-IR';
+const language = (window.FreeMovieApi?.getMetadataLanguage?.() || localStorage.getItem('metadataLanguage') || 'en-US') === 'fa-IR' ? 'fa-IR' : 'en-US';
 const baseImageUrl = 'https://wsrv.nl/?url=image.tmdb.org/t/p/'; // Base URL for TMDB images via proxy
 const defaultPoster = 'https://freemovieir.github.io/images/default-freemovie.png'; // Default poster fallback
 const defaultBackdrop = 'https://freemovieir.github.io/images/default-freemovie.png'; // Default backdrop fallback

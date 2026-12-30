@@ -1,5 +1,5 @@
 const apiKey = '1dc4cbf81f0accf4fa108820d551dafc';
-const language = 'fa-IR';
+const language = (window.FreeMovieApi?.getMetadataLanguage?.() || localStorage.getItem('metadataLanguage') || 'en-US') === 'fa-IR' ? 'fa-IR' : 'en-US';
 const baseImageUrl = 'https://wsrv.nl/?url=image.tmdb.org/t/p/';
 const defaultPoster = 'https://freemovieir.github.io/images/default-freemovie-300.png';
 const defaultBackdrop = 'https://freemovieir.github.io/images/default-freemovie-300.png';

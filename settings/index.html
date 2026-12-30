@@ -59,6 +59,49 @@
 			<button id="clear-token" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">حذف توکن‌ها</button>
 			<p id="status-message" class="mt-4 text-sm"></p>
         </div>
+
+        <div class="bg-gray-800 p-6 rounded-lg shadow-md mt-6">
+            <h2 class="text-xl font-semibold text-white mb-2">زبان عنوان و پوستر فیلم‌ها</h2>
+            <p class="text-gray-300 text-sm mb-4">
+                پیش‌فرض انگلیسی است. در صورت انتخاب فارسی، عنوان و پوستر فیلم‌ها و سریال‌ها به فارسی بارگذاری می‌شود.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <label class="flex items-center gap-2 bg-gray-700 px-4 py-2 rounded cursor-pointer text-gray-100">
+                    <input type="radio" name="metadata-language" value="en-US" checked>
+                    <span>انگلیسی (پیش‌فرض)</span>
+                </label>
+                <label class="flex items-center gap-2 bg-gray-700 px-4 py-2 rounded cursor-pointer text-gray-100">
+                    <input type="radio" name="metadata-language" value="fa-IR">
+                    <span>فارسی</span>
+                </label>
+            </div>
+            <p id="metadata-language-status" class="mt-3 text-sm text-gray-400"></p>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-lg shadow-md mt-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-semibold text-amber-400">اتصال به TVI (MCP)</h2>
+                <span id="tvi-status-badge" class="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">متصل نیست</span>
+            </div>
+            <p class="text-gray-300 text-sm mb-4">
+                با وارد کردن توکن شخصی MCP خود از
+                <a href="https://tvi.ir" target="_blank" rel="noopener" class="underline text-amber-400 hover:text-amber-300">tvi.ir</a>
+                می‌توانید واچ‌لیست، علاقه‌مندی‌ها و وضعیت تماشای فیلم و سریال را همگام کنید.
+                توکن فقط روی مرورگر شما ذخیره می‌شود و مستقیم به <code>https://tvi.ir/api/v1/mcp</code> ارسال می‌گردد.
+            </p>
+            <div class="mb-4">
+                <label for="tvi-token" class="block text-gray-200 mb-2">توکن شخصی TVI MCP:</label>
+                <input type="password" id="tvi-token" dir="ltr" class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-amber-500" placeholder="tvi_mcp_…">
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button id="tvi-connect-btn" type="button" class="bg-amber-500 text-gray-900 font-bold px-4 py-2 rounded hover:bg-amber-600">اتصال و تست</button>
+                <button id="tvi-toggle-token" type="button" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600">نمایش توکن</button>
+                <button id="tvi-sync-btn" type="button" class="hidden bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">همگام‌سازی</button>
+                <button id="tvi-disconnect-btn" type="button" class="hidden bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">قطع اتصال</button>
+            </div>
+            <p id="tvi-status-message" class="mt-3 text-sm"></p>
+            <p id="tvi-stats" class="mt-1 text-xs text-gray-400"></p>
+        </div>
     </main>
 
     <footer class="bg-gray-800 p-4 mt-auto w-full">
@@ -67,6 +110,8 @@
         </div>
     </footer>
 <script src="settings.js" defer></script>
+    <script src="/js/tviMcpClient.js" defer></script>
+    <script src="tviSettings.js" defer></script>
     <script src="/js/layout.js" defer></script>
 </body>
 </html>

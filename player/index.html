@@ -4,295 +4,326 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>پخش آنلاین پیشرفته - فیری مووی</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <meta name="description" content="پلیر آنلاین حرفه‌ای فیری مووی با پشتیبانی از انتخاب کیفیت، رفتن به قسمت بعد، زیرنویس با فونت وزیرمتن و پاکسازی خودکار نام سایت‌های دیگر.">
+    <link rel="canonical" href="https://freemovieir.github.io/player/">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-	<script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/player/player.css">
+    <link rel="icon" href="/fav/favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="/fav/site.webmanifest">
+    <meta name="theme-color" content="#020617">
+    <script src="/analytics.js" defer></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="7978c39a-bec9-49d3-976a-8362dc9dfea2"></script>
-    <style>
-        .video-wrapper {
-            aspect-ratio: 16/9;
-            background: #1a1a1a;
-        }
-        .neon-border {
-            box-shadow: 0 0 15px rgba(255,193,7,0.3);
-        }
-        .smooth-transition {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-    </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen">
-    <!-- هدر هوشمند -->
-    <header class="bg-gray-800 py-4 shadow-xl sticky top-0 z-50">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-yellow-500">
-                <i class="fas fa-play-circle mr-2"></i>
-                FreeMovie Player
-            </h1>
-            <div class="flex items-center gap-2">
-                <a href="/watch-party/" class="p-2 rounded-lg bg-gray-700 hover:bg-gray-600" title="تماشای دونفره" aria-label="تماشای دونفره">
-                    <i class="fas fa-users-viewfinder"></i>
-                </a>
-                <button id="theme-toggle" class="p-2 rounded-lg bg-gray-700 hover:bg-gray-600">
-                    <i class="fas fa-moon"></i>
+<body>
+    <header class="fm-header">
+        <div class="fm-header-inner">
+            <a href="/" class="fm-brand">
+                <img src="/logo.png" alt="لوگوی فیری مووی">
+                <div class="fm-brand-text">
+                    <span class="fm-brand-name">پلیر فیری مووی</span>
+                    <span class="fm-brand-sub" id="header-sub">پخش آنلاین حرفه‌ای فیلم و سریال</span>
+                </div>
+            </a>
+            <div class="fm-header-actions">
+                <button type="button" id="btn-watch-party" class="fm-icon-btn" title="تماشای دونفره" aria-label="انتقال به تماشای دونفره">
+                    <i class="fas fa-users-viewfinder" aria-hidden="true"></i>
+                    <span>تماشای دونفره</span>
                 </button>
+                <button type="button" id="btn-shortcuts" class="fm-icon-btn" title="کلیدهای میانبر" aria-label="کلیدهای میانبر">
+                    <i class="fas fa-keyboard" aria-hidden="true"></i>
+                </button>
+                <a href="/" class="fm-icon-btn" title="بازگشت به خانه" aria-label="بازگشت به خانه">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </header>
 
-    <!-- بخش اصلی -->
-    <main class="container mx-auto px-4 py-8">
-        <div class="max-w-6xl mx-auto">
-            <!-- کارت ورودی -->
-            <div class="bg-gray-800 rounded-2xl p-6 mb-8 neon-border smooth-transition">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- فیلد ویدیو -->
-                    <div class="relative">
-                        <div class="flex items-center mb-2">
-                            <i class="fas fa-video mr-2 text-yellow-500"></i>
-                            <label class="font-semibold">لینک ویدیو (اتوماتیک)</label>
-                        </div>
-                        <input
-                            id="videoUrl"
-                            type="url"
-                            class="w-full bg-gray-700 rounded-xl p-4 pr-12 focus:ring-2 focus:ring-yellow-500"
-                            placeholder="Ctrl+V برای پیست خودکار"
-                            autofocus
-                        >
-                        <i class="fas fa-paste absolute right-4 top-12 text-gray-400"></i>
-                    </div>
-
-                    <!-- فیلد زیرنویس -->
-                    <div>
-                        <div class="flex items-center mb-2">
-                            <i class="fas fa-closed-captioning mr-2 text-yellow-500"></i>
-                            <label class="font-semibold">لینک زیرنویس (اختیاری)</label>
-                        </div>
-                        <input
-                            id="subtitleUrl"
-                            type="url"
-                            class="w-full bg-gray-700 rounded-xl p-4 focus:ring-2 focus:ring-yellow-500"
-                            placeholder="https://example.com/sub.vtt"
-                        >
-                    </div>
-                </div>
-
-                <button 
-                    onclick="initPlayer()"
-                    class="w-full mt-6 bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-4 rounded-xl 
-                    smooth-transition transform hover:scale-[1.02]"
-                >
-                    <i class="fas fa-play mr-2"></i>
-                    شروع پخش
-                </button>
-                <button 
-                    type="button"
-                    onclick="startWatchPartyFromPlayer()"
-                    class="w-full mt-3 bg-gray-700 hover:bg-gray-600 text-gray-100 font-bold py-4 rounded-xl 
-                    smooth-transition transform hover:scale-[1.02]"
-                >
-                    <i class="fas fa-users-viewfinder mr-2"></i>
-                    انتقال به تماشای دونفره
-                </button>
-            </div>
-
-            <!-- پخش کننده پیشرفته -->
-            <div class="video-wrapper rounded-2xl overflow-hidden neon-border relative">
-                <video id="videoPlayer" class="w-full h-full" controls>
-                    <track id="subTrack" kind="subtitles" srclang="fa" label="فارسی">
-                </video>
-
-                <!-- پیشرفت بارگذاری -->
-                <div id="bufferLoader" class="absolute top-0 left-0 h-1 bg-yellow-500/50 w-0"></div>
-
-                <!-- وضعیت سیستم -->
-                <div id="playerStatus" class="hidden absolute inset-0 bg-black/80 flex items-center justify-center">
-                    <div class="text-center p-6">
-                        <i class="fas fa-sync fa-spin text-4xl mb-4 text-yellow-500"></i>
-                        <p class="font-bold text-xl" id="statusText">در حال آماده‌سازی...</p>
-                        <div class="progress-bar mt-4 w-48 h-2 bg-gray-700 rounded-full overflow-hidden">
-                            <div id="loadProgress" class="h-full bg-yellow-500 w-0"></div>
-                        </div>
-                    </div>
+    <main class="fm-main">
+        <div class="fm-now-bar">
+            <div class="fm-title-group">
+                <h1 class="fm-title" id="now-title">پخش آنلاین فیری مووی</h1>
+                <div class="fm-subtitle-meta" id="now-meta">
+                    <span>فونت زیرنویس: وزیرمتن · برندسازی: فیری مووی</span>
                 </div>
             </div>
+            <a href="/" id="back-link" class="fm-back-link" hidden>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                <span>بازگشت به صفحه اثر</span>
+            </a>
+        </div>
 
-            <!-- پنل کنترل پیشرفته -->
-            <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-                <div class="bg-gray-800 p-4 rounded-xl">
-                    <h3 class="text-yellow-500 mb-2 font-semibold">
-                        <i class="fas fa-tachometer-alt mr-2"></i>
-                        وضعیت پخش
-                    </h3>
-                    <div id="playerStats" class="space-y-1 text-gray-400">
-                        <div>وضعیت: <span id="playState">آماده</span></div>
-                        <div>فرمت: <span id="videoFormat">---</span></div>
-                        <div>زیرنویس: <span id="subState">غیرفعال</span></div>
+        <div class="fm-layout" id="player-layout">
+            <!-- Player Column -->
+            <div>
+                <section class="fm-player-shell controls-visible" id="player-shell" tabindex="0" aria-label="پخش‌کننده ویدیو فیری مووی">
+                    <video id="video" class="fm-video" playsinline preload="metadata" crossorigin="anonymous"></video>
+
+                    <!-- Sanitized Vazirmatn Subtitle Overlay -->
+                    <div id="subtitle-layer" class="fm-subtitle-layer" aria-live="polite"></div>
+
+                    <!-- Top Bar -->
+                    <div class="fm-top-bar">
+                        <div class="fm-top-title" id="top-title">فیری مووی</div>
+                        <span class="fm-top-chip" id="top-chip" hidden>HD</span>
                     </div>
-                </div>
-                
-                <div class="bg-gray-800 p-4 rounded-xl">
-                    <h3 class="text-yellow-500 mb-2 font-semibold">
-                        <i class="fas fa-keyboard mr-2"></i>
-                        کلیدهای میانبر
-                    </h3>
-                    <div class="space-y-1 text-gray-400">
-                        <div><kbd>Space</kbd> مکث/پخش</div>
-                        <div><kbd>↑</kbd>/<kbd>↓</kbd> صدا</div>
-                        <div><kbd>F</kbd> تمام صفحه</div>
+
+                    <!-- Toast & Seek Indicators -->
+                    <div class="fm-toast" id="toast" role="status"></div>
+                    <div class="fm-seek-flash left" id="seek-left">
+                        <i class="fas fa-backward"></i>
+                        <span>10 ثانیه</span>
+                    </div>
+                    <div class="fm-seek-flash right" id="seek-right">
+                        <i class="fas fa-forward"></i>
+                        <span>10 ثانیه</span>
+                    </div>
+
+                    <!-- Center Overlays -->
+                    <div class="fm-center-overlay">
+                        <div class="fm-spinner" id="spinner" hidden aria-label="در حال بارگذاری"></div>
+                        <button type="button" class="fm-big-play" id="big-play" aria-label="شروع پخش" hidden>
+                            <i class="fas fa-play" aria-hidden="true"></i>
+                        </button>
+                        <div class="fm-error-card" id="error-card" hidden>
+                            <i class="fas fa-triangle-exclamation" style="color:#f87171;font-size:1.75rem;"></i>
+                            <h3 id="error-title">خطا در پخش ویدیو</h3>
+                            <p id="error-msg"></p>
+                            <div class="fm-error-actions">
+                                <button type="button" class="fm-btn fm-btn-primary" id="error-retry">
+                                    <i class="fas fa-rotate-right"></i> تلاش مجدد
+                                </button>
+                                <a href="#" id="error-download" class="fm-btn" target="_blank" rel="nofollow noopener noreferrer" hidden>
+                                    <i class="fas fa-download"></i> دانلود مستقیم
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Continue Watching Prompt -->
+                    <div class="fm-prompt-overlay" id="resume-prompt" hidden>
+                        <p class="fm-prompt-title">ادامه تماشا</p>
+                        <p class="fm-prompt-desc" id="resume-desc">ادامه از آخرین زمان پخش؟</p>
+                        <div class="fm-prompt-actions">
+                            <button type="button" class="fm-btn fm-btn-primary" id="resume-yes">بله، ادامه</button>
+                            <button type="button" class="fm-btn" id="resume-no">از ابتدا</button>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Next Episode Countdown -->
+                    <div class="fm-prompt-overlay" id="autonext-prompt" hidden>
+                        <p class="fm-prompt-title">قسمت بعد</p>
+                        <p class="fm-prompt-desc" id="autonext-desc">پخش خودکار قسمت بعد...</p>
+                        <div class="fm-prompt-actions">
+                            <button type="button" class="fm-btn fm-btn-primary" id="autonext-now">پخش الان</button>
+                            <button type="button" class="fm-btn" id="autonext-cancel">انصراف</button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Controls -->
+                    <div class="fm-controls">
+                        <div class="fm-progress-wrap" id="progress-wrap" aria-label="نوار زمان ویدیو">
+                            <div class="fm-progress-track">
+                                <div class="fm-progress-buffered" id="progress-buffered"></div>
+                                <div class="fm-progress-played" id="progress-played"></div>
+                                <div class="fm-progress-thumb" id="progress-thumb"></div>
+                            </div>
+                            <div class="fm-progress-tooltip" id="progress-tooltip">00:00</div>
+                        </div>
+
+                        <div class="fm-controls-row">
+                            <!-- Left group (LTR playback controls) -->
+                            <div class="fm-ctrl-group">
+                                <button type="button" class="fm-ctrl-btn" id="btn-play" aria-label="پخش / مکث" title="پخش / مکث (Space)">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-prev-ep" aria-label="قسمت قبل" title="قسمت قبل (B)" hidden>
+                                    <i class="fas fa-backward-step"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-next-ep" aria-label="قسمت بعد" title="قسمت بعد (N)" hidden>
+                                    <i class="fas fa-forward-step"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-rew" aria-label="۱۰ ثانیه عقب" title="۱۰ ثانیه عقب (←)">
+                                    <i class="fas fa-rotate-left"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-fwd" aria-label="۱۰ ثانیه جلو" title="۱۰ ثانیه جلو (→)">
+                                    <i class="fas fa-rotate-right"></i>
+                                </button>
+                                <div class="fm-volume-wrap">
+                                    <button type="button" class="fm-ctrl-btn" id="btn-mute" aria-label="قطع / وصل صدا" title="بی‌صدا (M)">
+                                        <i class="fas fa-volume-high"></i>
+                                    </button>
+                                    <input type="range" id="volume-slider" class="fm-volume-slider" min="0" max="1" step="0.05" value="1" aria-label="میزان صدا">
+                                </div>
+                                <span class="fm-time" id="time-display">00:00 / 00:00</span>
+                            </div>
+
+                            <!-- Right group (menus & fullscreen) -->
+                            <div class="fm-ctrl-group">
+                                <!-- Subtitles Menu -->
+                                <div class="fm-menu-anchor">
+                                    <button type="button" class="fm-ctrl-btn is-active" id="btn-sub" aria-label="تنظیمات زیرنویس" title="زیرنویس (C)">
+                                        <i class="fas fa-closed-captioning"></i>
+                                        <span class="fm-ctrl-label">زیرنویس</span>
+                                    </button>
+                                    <div class="fm-popover" id="sub-popover" hidden>
+                                        <div class="fm-popover-title">
+                                            <span>زیرنویس (فونت وزیرمتن)</span>
+                                        </div>
+                                        <label class="fm-toggle-label">
+                                            <span>نمایش زیرنویس</span>
+                                            <input type="checkbox" id="sub-toggle-check" checked>
+                                        </label>
+                                        <label class="fm-toggle-label">
+                                            <span>ضخیم (Bold)</span>
+                                            <input type="checkbox" id="sub-bold" checked>
+                                        </label>
+                                        <div class="fm-field">
+                                            <label><span>اندازه فونت</span><span id="sub-size-val">24px</span></label>
+                                            <input type="range" id="sub-size" min="14" max="44" step="1" value="24">
+                                        </div>
+                                        <div class="fm-field">
+                                            <label><span>شفافیت پس‌زمینه</span><span id="sub-bg-val">68%</span></label>
+                                            <input type="range" id="sub-bg" min="0" max="95" step="5" value="68">
+                                        </div>
+                                        <div class="fm-field">
+                                            <label><span>فاصله از پایین</span><span id="sub-bottom-val">12%</span></label>
+                                            <input type="range" id="sub-bottom" min="4" max="40" step="1" value="12">
+                                        </div>
+                                        <div class="fm-field-row">
+                                            <label for="sub-color" style="font-size:0.76rem;color:var(--fm-muted);">رنگ متن</label>
+                                            <input type="color" id="sub-color" value="#ffffff">
+                                        </div>
+                                        <div class="fm-field">
+                                            <label><span>هماهنگی زمانی</span><span id="sub-offset-val" dir="ltr">0.0s</span></label>
+                                            <div class="fm-delay-controls">
+                                                <button type="button" class="fm-mini-btn" id="sub-offset-minus">-0.5s</button>
+                                                <button type="button" class="fm-mini-btn" id="sub-offset-reset">ریست</button>
+                                                <button type="button" class="fm-mini-btn" id="sub-offset-plus">+0.5s</button>
+                                            </div>
+                                        </div>
+                                        <div class="fm-field">
+                                            <label class="fm-btn" style="width:100%;justify-content:center;cursor:pointer;">
+                                                <i class="fas fa-upload"></i> آپلود .srt / .vtt
+                                                <input type="file" id="sub-file-input" accept=".srt,.vtt,.txt,text/vtt,text/plain" hidden>
+                                            </label>
+                                        </div>
+                                        <button type="button" class="fm-mini-btn" id="sub-clear" style="width:100%;">حذف زیرنویس</button>
+                                        <p class="fm-note-text" id="sub-status">بدون زیرنویس · پاکسازی خودکار نام سایت‌های دیگر فعال است.</p>
+                                    </div>
+                                </div>
+
+                                <!-- Quality Menu -->
+                                <div class="fm-menu-anchor">
+                                    <button type="button" class="fm-ctrl-btn" id="btn-quality" aria-label="انتخاب کیفیت" title="انتخاب کیفیت">
+                                        <i class="fas fa-sliders"></i>
+                                        <span class="fm-ctrl-label" id="quality-label">کیفیت</span>
+                                    </button>
+                                    <div class="fm-popover" id="quality-popover" hidden>
+                                        <div class="fm-popover-title">انتخاب کیفیت</div>
+                                        <div id="quality-list"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Settings Menu -->
+                                <div class="fm-menu-anchor">
+                                    <button type="button" class="fm-ctrl-btn" id="btn-settings" aria-label="تنظیمات پخش" title="تنظیمات پخش">
+                                        <i class="fas fa-gear"></i>
+                                    </button>
+                                    <div class="fm-popover" id="settings-popover" hidden>
+                                        <div class="fm-popover-title">سرعت پخش</div>
+                                        <div id="speed-list"></div>
+                                        <div class="fm-popover-title" style="margin-top:8px;">نسبت تصویر</div>
+                                        <div id="fit-list"></div>
+                                        <label class="fm-toggle-label" style="margin-top:6px;">
+                                            <span>پخش خودکار قسمت بعد</span>
+                                            <input type="checkbox" id="autonext-check" checked>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="fm-ctrl-btn" id="btn-pip" aria-label="تصویر در تصویر" title="تصویر در تصویر (P)">
+                                    <i class="fas fa-up-right-from-square"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-fullscreen" aria-label="تمام صفحه" title="تمام صفحه (F)">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Below-player Cards -->
+                <div class="fm-below-grid">
+                    <!-- Quick Quality Pills (movies / HLS) -->
+                    <div class="fm-card" id="quality-card" hidden>
+                        <h3><i class="fas fa-film"></i> کیفیت‌های موجود</h3>
+                        <div class="fm-quality-pills" id="quality-pills"></div>
+                        <p class="fm-note-text">تغییر کیفیت بدون قطع شدن زمان پخش انجام می‌شود.</p>
+                    </div>
+
+                    <!-- Manual Source & Subtitle Loader -->
+                    <div class="fm-card">
+                        <h3><i class="fas fa-link"></i> پخش لینک مستقیم یا زیرنویس</h3>
+                        <div class="fm-input-group">
+                            <label for="input-video-url">لینک ویدیو (MP4 / WebM / MKV / M3U8)</label>
+                            <input type="url" id="input-video-url" class="fm-input" placeholder="https://example.com/movie-1080p.mp4">
+                        </div>
+                        <div class="fm-input-group">
+                            <label for="input-sub-url">لینک زیرنویس (SRT / VTT) — اختیاری</label>
+                            <input type="url" id="input-sub-url" class="fm-input" placeholder="https://example.com/subtitle.srt">
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button type="button" id="btn-load-manual" class="fm-btn fm-btn-primary">
+                                <i class="fas fa-play"></i> شروع پخش
+                            </button>
+                            <button type="button" id="btn-load-sub-url" class="fm-btn">
+                                <i class="fas fa-closed-captioning"></i> اعمال زیرنویس
+                            </button>
+                        </div>
+                        <p class="fm-note-text">می‌توانید فایل زیرنویس <code>.srt</code> یا <code>.vtt</code> را مستقیماً روی صفحه پلیر بکشید و رها کنید. نام تمام سایت‌های فیلم و سریال دیگر به‌صورت خودکار با «فیری مووی» جایگزین می‌شود.</p>
                     </div>
                 </div>
             </div>
+
+            <!-- Series Sidebar -->
+            <aside class="fm-sidebar" id="episodes-sidebar" hidden aria-label="لیست فصل‌ها و قسمت‌ها">
+                <div class="fm-sidebar-head">
+                    <h2><i class="fas fa-list-ol"></i> فصل‌ها و قسمت‌ها</h2>
+                    <span class="fm-badge" id="ep-count-badge">0 قسمت</span>
+                </div>
+                <select id="season-select" class="fm-season-select" aria-label="انتخاب فصل"></select>
+                <div class="fm-ep-list" id="episode-list"></div>
+            </aside>
         </div>
     </main>
 
-    <script>
-        // تنظیمات اولیه
-        const videoPlayer = document.getElementById('videoPlayer');
-        const bufferLoader = document.getElementById('bufferProgress');
-        let isAutoPlayEnabled = true;
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="fm-modal-backdrop" id="shortcuts-modal" hidden>
+        <div class="fm-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-heading">
+            <div class="fm-modal-head">
+                <h3 id="shortcuts-heading"><i class="fas fa-keyboard"></i> کلیدهای میانبر پلیر</h3>
+                <button type="button" class="fm-mini-btn" id="shortcuts-close" aria-label="بستن">بستن</button>
+            </div>
+            <div class="fm-shortcut-list">
+                <div class="fm-shortcut-row"><span>پخش / مکث</span><kbd>Space / K</kbd></div>
+                <div class="fm-shortcut-row"><span>تمام‌صفحه</span><kbd>F</kbd></div>
+                <div class="fm-shortcut-row"><span>۱۰ ثانیه عقب / جلو</span><kbd>← / →</kbd></div>
+                <div class="fm-shortcut-row"><span>تنظیم صدا</span><kbd>↑ / ↓</kbd></div>
+                <div class="fm-shortcut-row"><span>قطع / وصل صدا</span><kbd>M</kbd></div>
+                <div class="fm-shortcut-row"><span>روشن/خاموش زیرنویس</span><kbd>C</kbd></div>
+                <div class="fm-shortcut-row"><span>قسمت بعد / قبل</span><kbd>N / B</kbd></div>
+                <div class="fm-shortcut-row"><span>تصویر در تصویر</span><kbd>P</kbd></div>
+                <div class="fm-shortcut-row"><span>سرعت پخش</span><kbd>[ / ]</kbd></div>
+                <div class="fm-shortcut-row"><span>زمان زیرنویس</span><kbd>Shift + ←/→</kbd></div>
+            </div>
+        </div>
+    </div>
 
-        // تنظیم خودکار تم
-        function updateThemeIcon(isDark) {
-            const icon = document.querySelector('#theme-toggle i');
-            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
-        }
-
-        // تغییر تم
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-            updateThemeIcon(document.documentElement.classList.contains('dark'));
-        });
-
-        // تشخیص خودکار لینک ویدیو
-        document.getElementById('videoUrl').addEventListener('paste', async (e) => {
-            try {
-                const pastedText = await navigator.clipboard.readText();
-                if (isValidMediaUrl(pastedText)) {
-                    e.target.value = pastedText;
-                    if (isAutoPlayEnabled) initPlayer();
-                }
-            } catch (error) {
-                console.error('خطا در خواندن کلیپبورد:', error);
-            }
-        });
-
-        // اعتبارسنجی پیشرفته لینک
-        function isValidMediaUrl(url) {
-            const mediaPattern = /\.(mp4|webm|mkv|m3u8)(\?.*)?$/i;
-            return mediaPattern.test(url);
-        }
-
-        // مدیریت پخش
-        function initPlayer() {
-            const videoUrl = document.getElementById('videoUrl').value;
-            const subtitleUrl = document.getElementById('subtitleUrl').value;
-            
-            if (!isValidMediaUrl(videoUrl)) {
-                showError('لینک ویدیو نامعتبر است!');
-                return;
-            }
-
-            // تنظیم وضعیت
-            showStatus('در حال بارگیری...', true);
-            videoPlayer.src = videoUrl;
-            
-            // مدیریت زیرنویس
-            const subTrack = document.getElementById('subTrack');
-            if (subtitleUrl && subtitleUrl.endsWith('.vtt')) {
-                subTrack.src = subtitleUrl;
-                videoPlayer.textTracks[0].mode = 'showing';
-                document.getElementById('subState').textContent = 'فعال';
-            }
-
-            // رویدادهای پخش
-            videoPlayer.addEventListener('progress', updateBuffer);
-            videoPlayer.addEventListener('play', () => updatePlayState('پخش'));
-            videoPlayer.addEventListener('pause', () => updatePlayState('مکث'));
-            
-            videoPlayer.onloadedmetadata = () => {
-                document.getElementById('videoFormat').textContent = 
-                    videoUrl.split('.').pop().split(/[?#]/)[0].toUpperCase();
-                showStatus('آماده پخش', false);
-                if (isAutoPlayEnabled) videoPlayer.play();
-            };
-
-            videoPlayer.onerror = () => showError('خطا در بارگیری ویدیو!');
-        }
-
-        function startWatchPartyFromPlayer() {
-            const videoUrl = document.getElementById('videoUrl').value.trim();
-            const subtitleUrl = document.getElementById('subtitleUrl').value.trim();
-
-            if (!videoUrl) {
-                showError('ابتدا لینک ویدیو را وارد کنید.');
-                return;
-            }
-
-            sessionStorage.setItem('watchPartyPrefill', JSON.stringify({
-                videoUrl,
-                subtitleUrl
-            }));
-            window.location.href = '/watch-party/';
-        }
-
-        // نمایش وضعیت
-        function showStatus(text, isLoading) {
-            const statusElem = document.getElementById('playerStatus');
-            statusElem.classList.toggle('hidden', !isLoading);
-            document.getElementById('statusText').textContent = text;
-        }
-
-        // نمایش خطا
-        function showError(message) {
-            showStatus(message, true);
-            document.getElementById('statusText').innerHTML = `
-                <i class="fas fa-exclamation-triangle mr-2"></i>
-                ${message}
-                <button onclick="initPlayer()" class="mt-2 text-yellow-500 hover:underline">
-                    تلاش مجدد
-                </button>
-            `;
-        }
-
-        // نمایش پیشرفت بافر
-        function updateBuffer() {
-            const buffered = videoPlayer.buffered;
-            if (buffered.length > 0) {
-                const progress = (buffered.end(buffered.length - 1) / videoPlayer.duration) * 100;
-                document.getElementById('loadProgress').style.width = `${progress}%`;
-            }
-        }
-
-        // به‌روزرسانی وضعیت پخش
-        function updatePlayState(state) {
-            document.getElementById('playState').textContent = state;
-        }
-
-        // کنترل‌های صفحه‌کلید
-        document.addEventListener('keydown', (e) => {
-            switch(e.key.toLowerCase()) {
-                case ' ':
-                    videoPlayer.paused ? videoPlayer.play() : videoPlayer.pause();
-                    break;
-                case 'arrowup':
-                    videoPlayer.volume = Math.min(1, videoPlayer.volume + 0.1);
-                    break;
-                case 'arrowdown':
-                    videoPlayer.volume = Math.max(0, videoPlayer.volume - 0.1);
-                    break;
-                case 'f':
-                    videoPlayer.requestFullscreen();
-                    break;
-            }
-        });
-
-        // مقداردهی اولیه تم
-        if (localStorage.getItem('theme') === 'light') {
-            document.documentElement.classList.remove('dark');
-            updateThemeIcon(false);
-        }
-    </script>
+    <script src="/js/apiClient.js"></script>
+    <script src="/js/direct-links.js"></script>
+    <script src="/js/subtitle-utils.js"></script>
+    <script src="/player/player.js"></script>
 </body>
 </html>

@@ -226,7 +226,7 @@
                 try {
                     const findUrl = client.tmdbUrl(`find/${encodeURIComponent(imdbId)}`, {
                         external_source: 'imdb_id',
-                        language: 'fa-IR'
+                        language: (client.getMetadataLanguage?.() || 'en-US')
                     });
                     const found = await this.fetchJson(findUrl, TMDB_TTL_MS);
                     const bucket = mediaType === 'tv' ? found?.tv_results : found?.movie_results;
@@ -242,7 +242,7 @@
                 const searchPath = mediaType === 'tv' ? 'search/tv' : 'search/movie';
                 const params = {
                     query: String(candidate.title || '').trim(),
-                    language: 'fa-IR'
+                    language: (client.getMetadataLanguage?.() || 'en-US')
                 };
                 const year = String(candidate.release || '').slice(0, 4);
                 if (/^\d{4}$/.test(year)) {

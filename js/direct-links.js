@@ -202,10 +202,76 @@
             </a>`;
     }
 
-    // One download card: quality badge, quality name over size, then the download affordance.
-    function linkChip({ quality, hint, url, size, label }, reportUrl, what) {
+    function buildPlayerUrl({ type, url, title, year, tmdbId, imdbId, seasonIndex, episodeIndex }) {
+        const params = new URLSearchParams();
+        if (type) params.set('type', type === 'tvseries' ? 'tv' : type);
+        if (tmdbId) params.set('tmdb', String(tmdbId));
+        if (title) params.set('title', String(title));
+        if (year) params.set('year', String(year));
+        if (url) params.set('src', url);
+        if (Number.isInteger(seasonIndex)) params.set('season', String(seasonIndex));
+        if (Number.isInteger(episodeIndex)) params.set('episode', String(episodeIndex));
+        return `/player/?${params.toString()}`;
+    }
+
+    const playerContexts = new Map();
+    let playerContextCounter = 0;
+
+    function registerPlayerContext(payload) {
+        const id = `fmctx_${++playerContextCounter}`;
+        playerContexts.set(id, payload);
+        return id;
+    }
+
+    function ensurePlayClickHandler() {
+        if (window.__fmDirectPlayBound) return;
+        window.__fmDirectPlayBound = true;
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('.mj-play[data-fm-ctx]');
+            if (!btn) return;
+            const ctxId = btn.getAttribute('data-fm-ctx');
+            const payload = playerContexts.get(ctxId);
+            if (!payload) return;
+            const activeUrl = btn.getAttribute('data-fm-url') || payload.activeUrl || '';
+            const sIdx = btn.hasAttribute('data-fm-season') ? parseInt(btn.getAttribute('data-fm-season'), 10) : payload.seasonIndex;
+            const eIdx = btn.hasAttribute('data-fm-episode') ? parseInt(btn.getAttribute('data-fm-episode'), 10) : payload.episodeIndex;
+            try {
+                sessionStorage.setItem('freeMoviePlayerContext', JSON.stringify({
+                    ...payload,
+                    activeUrl,
+                    seasonIndex: Number.isInteger(sIdx) ? sIdx : 0,
+                    episodeIndex: Number.isInteger(eIdx) ? eIdx : 0,
+                    backUrl: window.location.href
+                }));
+            } catch {
+                // ignore storage quota errors; URL query params still work
+            }
+        });
+    }
+
+    function playButton({ playerUrl, ctxId, url, seasonIndex, episodeIndex, what }) {
+        const extraAttrs = [
+            ctxId ? `data-fm-ctx="${esc(ctxId)}"` : '',
+            url ? `data-fm-url="${esc(url)}"` : '',
+            Number.isInteger(seasonIndex) ? `data-fm-season="${seasonIndex}"` : '',
+            Number.isInteger(episodeIndex) ? `data-fm-episode="${episodeIndex}"` : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+            <a class="mj-play" href="${esc(playerUrl)}" ${extraAttrs}
+               aria-label="پخش آنلاین ${esc(what)}" title="پخش آنلاین در پلیر فیری مووی">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                     aria-hidden="true" focusable="false">
+                    <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+            </a>`;
+    }
+
+    // One download card: quality badge, quality name over size, play online, download, and report affordance.
+    function linkChip({ quality, hint, url, size, label }, reportUrl, what, playMeta) {
         const badge = quality || '';
         const name = hint || (badge ? '' : (label || 'دانلود'));
+        const playHtml = playMeta ? playButton({ ...playMeta, url, what }) : '';
         return `
             <div class="mj-link">
                 <a class="mj-dl" href="${esc(url)}" rel="nofollow noopener noreferrer" target="_blank">
@@ -222,6 +288,7 @@
                         </svg>
                     </span>
                 </a>
+                ${playHtml}
                 ${reportButton(reportUrl, what)}
             </div>`;
     }
@@ -238,6 +305,17 @@
 
     function renderMovieSection(links, context = {}) {
         if (!links.length) return '';
+        ensurePlayClickHandler();
+        const ctxId = registerPlayerContext({
+            type: 'movie',
+            title: context.title || '',
+            year: context.year || '',
+            imdbId: context.imdbId || '',
+            tmdbId: context.tmdbId || '',
+            qualities: links,
+            activeUrl: links[0]?.url || ''
+        });
+
         const itemsHtml = links.map(item => {
             const what = item.quality || item.hint || 'این لینک';
             const reportUrl = buildIssueUrl(
@@ -252,7 +330,15 @@
                     `صفحه: ${window.location.href}`
                 ].join('\n')
             );
-            return linkChip(item, reportUrl, what);
+            const playerUrl = buildPlayerUrl({
+                type: 'movie',
+                url: item.url,
+                title: context.title,
+                year: context.year,
+                tmdbId: context.tmdbId,
+                imdbId: context.imdbId
+            });
+            return linkChip(item, reportUrl, what, { playerUrl, ctxId });
         }).join('');
 
         return `
@@ -265,8 +351,20 @@
 
     function renderSeriesSection(seasons, context = {}) {
         if (!seasons.length) return '';
-        const seasonsHtml = seasons.map(season => {
-            const epsHtml = season.episodes.map(ep => {
+        ensurePlayClickHandler();
+        const ctxId = registerPlayerContext({
+            type: 'tv',
+            title: context.title || '',
+            year: context.year || '',
+            imdbId: context.imdbId || '',
+            tmdbId: context.tmdbId || '',
+            seasons,
+            seasonIndex: 0,
+            episodeIndex: 0
+        });
+
+        const seasonsHtml = seasons.map((season, sIdx) => {
+            const epsHtml = season.episodes.map((ep, eIdx) => {
                 const label = ep.name ? `قسمت ${ep.name}` : 'دانلود';
                 const reportUrl = buildIssueUrl(
                     `گزارش لینک خراب سریال: ${context.title || ''} - ${season.name} ${label}`,
@@ -279,7 +377,22 @@
                         `لینک: ${ep.url}`
                     ].join('\n')
                 );
-                return linkChip({ quality: '', hint: '', label, url: ep.url, size: ep.size }, reportUrl, label);
+                const playerUrl = buildPlayerUrl({
+                    type: 'tv',
+                    url: ep.url,
+                    title: context.title,
+                    year: context.year,
+                    tmdbId: context.tmdbId,
+                    imdbId: context.imdbId,
+                    seasonIndex: sIdx,
+                    episodeIndex: eIdx
+                });
+                return linkChip(
+                    { quality: '', hint: '', label, url: ep.url, size: ep.size },
+                    reportUrl,
+                    label,
+                    { playerUrl, ctxId, seasonIndex: sIdx, episodeIndex: eIdx }
+                );
             }).join('');
 
             return `
