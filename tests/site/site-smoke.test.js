@@ -75,3 +75,26 @@ test('detail pages have cinematic layout, cast and legal providers', () => {
   }
   assert.match(read('js/detailExtras.js'), /watch\/providers/);
 });
+
+test('homepage latest movies slider uses live now_playing with verified fallback', () => {
+  const home = read('index.html');
+  assert.match(home, /id="featured-slider-container"/);
+  assert.match(home, /جدیدترین فیلم‌ها/);
+  const slider = read('js/slider.js');
+  assert.match(slider, /movie\/now_playing/);
+  assert.match(slider, /featured-verified\.json/);
+  assert.match(slider, /escapeHtml/);
+  assert.match(slider, /ArrowLeft/);
+  assert.match(slider, /focusin/);
+});
+
+test('download page includes always-latest Chrome and Firefox extension links', () => {
+  const dl = read('dl/index.html');
+  assert.match(dl, /data-tab="extension"/);
+  assert.match(dl, /id="chrome-ext-link"/);
+  assert.match(dl, /https:\/\/github\.com\/FreeMovieIR\/freemovie-extension-chrome\/releases\/latest\/download\/freemovie-extension-chrome\.zip/);
+  assert.match(dl, /id="firefox-ext-link"/);
+  assert.match(dl, /https:\/\/github\.com\/FreeMovieIR\/freemovie-extension-firefox\/releases\/latest\/download\/freemovie-extension-firefox\.xpi/);
+  assert.match(dl, /hydrateLatestRelease\('FreeMovieIR\/freemovie-extension-chrome',\s*'chrome-ext-link',\s*'chrome-ext-version-meta',\s*\['\.zip'\]\)/);
+  assert.match(dl, /hydrateLatestRelease\('FreeMovieIR\/freemovie-extension-firefox',\s*'firefox-ext-link',\s*'firefox-ext-version-meta',\s*\['\.xpi'\]\)/);
+});

@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دانلود اپلیکیشن فیری مووی - نسخه‌های جداگانه</title>
-    <meta name="description" content="دانلود نسخه‌های جداگانه اپلیکیشن فیری مووی برای اندروید، ویندوز، و موبایل (اندروید و iOS).">
-    <meta name="keywords" content="دانلود فیری مووی, اپلیکیشن اندروید, اپلیکیشن ویندوز, اپلیکیشن موبایل, iOS">
+    <title>دانلود اپلیکیشن و اکستنشن فیری مووی - آخرین نسخه‌ها</title>
+    <meta name="description" content="دانلود همیشه آخرین نسخه اپلیکیشن فیری مووی (اندروید، اندروید تی‌وی، ریموت) و اکستنشن‌های گوگل کروم و فایرفاکس.">
+    <meta name="keywords" content="دانلود فیری مووی, اکستنشن کروم فیری مووی, اکستنشن فایرفاکس فیری مووی, اپلیکیشن اندروید, اندروید تی‌وی, موبایل">
     <meta name="robots" content="index, follow">
     <meta name="author" content="تیم فیری مووی">
     <link rel="canonical" href="https://freemovieir.github.io/dl/">
@@ -160,12 +160,13 @@
 
     <!-- بخش اصلی -->
     <main class="container mx-auto py-12 flex-grow">
-        <h1 class="text-4xl font-bold mb-6 text-center text-yellow-400">دانلود اپلیکیشن فیری مووی</h1>
-        <p class="text-center text-gray-300 mb-10 text-lg max-w-2xl mx-auto">نسخه مورد نظر خود را برای اندروید، ویندوز یا موبایل انتخاب کنید!</p>
+        <h1 class="text-4xl font-bold mb-6 text-center text-yellow-400">دانلود اپلیکیشن و اکستنشن فیری مووی</h1>
+        <p class="text-center text-gray-300 mb-10 text-lg max-w-2xl mx-auto">همیشه آخرین نسخه اپلیکیشن و افزونه مرورگر مورد نظر خود را دانلود کنید!</p>
 
         <!-- تب‌ها -->
         <div class="flex justify-center gap-2 mb-8 flex-wrap">
             <button class="tab-button active" data-tab="all">همه</button>
+            <button class="tab-button" data-tab="extension">اکستنشن مرورگر</button>
             <button class="tab-button" data-tab="android">اندروید</button>
             <button class="tab-button" data-tab="windows">ویندوز</button>
             <button class="tab-button" data-tab="mobile">موبایل</button>
@@ -175,6 +176,26 @@
 
         <!-- گرید دانلود -->
         <div class="download-grid" id="download-grid">
+            <!-- اکستنشن گوگل کروم (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="extension">
+                <i class="fab fa-chrome text-5xl text-yellow-400 mb-3 block" aria-hidden="true"></i>
+                <h3>اکستنشن گوگل کروم</h3>
+                <p>مخصوص Chrome، Edge، Brave و مرورگرهای Chromium · تشخیص خودکار فیلم و لینک مستقیم</p>
+                <a id="chrome-ext-link" href="https://github.com/FreeMovieIR/freemovie-extension-chrome/releases/latest/download/freemovie-extension-chrome.zip" target="_blank" rel="noopener noreferrer" class="special">دانلود آخرین نسخه (ZIP)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-extension-chrome/releases" target="_blank" rel="noopener noreferrer">همه نسخه‌ها در گیت‌هاب</a>
+                <p id="chrome-ext-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
+            <!-- اکستنشن فایرفاکس (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="extension">
+                <i class="fab fa-firefox-browser text-5xl text-yellow-400 mb-3 block" aria-hidden="true"></i>
+                <h3>اکستنشن فایرفاکس</h3>
+                <p>مخصوص Firefox 121 به بالا · تشخیص خودکار فیلم، آثار جدید و لینک مستقیم دانلود</p>
+                <a id="firefox-ext-link" href="https://github.com/FreeMovieIR/freemovie-extension-firefox/releases/latest/download/freemovie-extension-firefox.xpi" target="_blank" rel="noopener noreferrer" class="special">دانلود آخرین نسخه (XPI)</a>
+                <a href="https://github.com/FreeMovieIR/freemovie-extension-firefox/releases" target="_blank" rel="noopener noreferrer">همه نسخه‌ها در گیت‌هاب</a>
+                <p id="firefox-ext-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
             <!-- نسخه اندروید تی‌وی / اندروید باکس (همیشه آخرین نسخه از گیت‌هاب) -->
             <div class="download-card fade-in" data-platform="android">
                 <i class="fas fa-tv text-5xl text-yellow-400 mb-3 block"></i>
@@ -324,8 +345,15 @@
                 });
             });
         });
-        // اتصال خودکار به آخرین ریلیز گیت‌هاب (لینک مستقیم APK + شماره نسخه)
-        async function hydrateLatestRelease(repo, linkId, metaId) {
+        // اتصال خودکار به آخرین ریلیز گیت‌هاب (لینک مستقیم فایل + شماره نسخه و حجم)
+        function formatAssetSize(bytes) {
+            if (!bytes || typeof bytes !== 'number') return '';
+            if (bytes < 1024 * 1024) {
+                return ` · ${Math.max(1, Math.round(bytes / 1024))} KB`;
+            }
+            return ` · ${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+        async function hydrateLatestRelease(repo, linkId, metaId, extensions = ['.apk']) {
             const linkEl = document.getElementById(linkId);
             const metaEl = document.getElementById(metaId);
             if (!linkEl) return;
@@ -333,25 +361,26 @@
                 const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
                 if (!res.ok) return;
                 const data = await res.json();
-                const apk = Array.isArray(data.assets)
-                    ? data.assets.find(a => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'))
+                const asset = Array.isArray(data.assets)
+                    ? data.assets.find(a => typeof a.name === 'string' && extensions.some(ext => a.name.toLowerCase().endsWith(ext)))
                     : null;
-                if (apk && apk.browser_download_url) {
-                    linkEl.href = apk.browser_download_url;
+                if (asset && asset.browser_download_url) {
+                    linkEl.href = asset.browser_download_url;
                 } else if (data.html_url) {
                     linkEl.href = data.html_url;
                 }
                 if (metaEl && data.tag_name) {
-                    const sizeMb = apk && apk.size ? ` · ${(apk.size / (1024 * 1024)).toFixed(1)} MB` : '';
-                    metaEl.textContent = `آخرین نسخه: ${data.tag_name}${sizeMb}`;
+                    metaEl.textContent = `آخرین نسخه: ${data.tag_name}${formatAssetSize(asset && asset.size)}`;
                 }
             } catch (_) {
-                // Fallback href (/releases/latest) remains active
+                // Fallback href (/releases/latest or /releases/latest/download/...) remains active
             }
         }
-        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv', 'tv-apk-link', 'tv-version-meta');
-        hydrateLatestRelease('FreeMovieIR/freemovie-android', 'mobile-apk-link', 'mobile-version-meta');
-        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv-remote', 'remote-apk-link', 'remote-version-meta');
+        hydrateLatestRelease('FreeMovieIR/freemovie-extension-chrome', 'chrome-ext-link', 'chrome-ext-version-meta', ['.zip']);
+        hydrateLatestRelease('FreeMovieIR/freemovie-extension-firefox', 'firefox-ext-link', 'firefox-ext-version-meta', ['.xpi']);
+        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv', 'tv-apk-link', 'tv-version-meta', ['.apk']);
+        hydrateLatestRelease('FreeMovieIR/freemovie-android', 'mobile-apk-link', 'mobile-version-meta', ['.apk']);
+        hydrateLatestRelease('FreeMovieIR/freemovie-android-tv-remote', 'remote-apk-link', 'remote-version-meta', ['.apk']);
     </script>
     <script src="/js/layout.js" defer></script>
 </body>

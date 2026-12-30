@@ -403,53 +403,11 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
         return `https://github.com/FreeMovieIR/freemovieir.github.io/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
     }
 
-    // بررسی سلامت واقعی لینک از طریق المان آزمایشی
-    function checkServerAlive(url, timeoutMs = 4000) {
-        return new Promise((resolve) => {
-            const obj = document.createElement('object');
-            obj.style.width = '0px';
-            obj.style.height = '0px';
-            obj.style.position = 'absolute';
-            obj.style.visibility = 'hidden';
-            obj.style.pointerEvents = 'none';
-
-            let done = false;
-            const timer = setTimeout(() => {
-                if (!done) {
-                    done = true;
-                    obj.remove();
-                    resolve(false);
-                }
-            }, timeoutMs);
-
-            obj.onload = () => {
-                if (!done) {
-                    done = true;
-                    clearTimeout(timer);
-                    obj.remove();
-                    resolve(true);
-                }
-            };
-
-            obj.onerror = () => {
-                if (!done) {
-                    done = true;
-                    clearTimeout(timer);
-                    obj.remove();
-                    resolve(false);
-                }
-            };
-
-            obj.data = url;
-            document.body.appendChild(obj);
-        });
-    }
-
     // نمایش loading اولیه
     downloadLinksContainer.innerHTML = `
-        <div class="flex flex-wrap justify-center gap-3">
-            <div class="w-full text-center text-gray-400 text-sm py-2">
-                <svg class="animate-spin inline h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <div class="dl-stack">
+            <div class="w-full text-center text-gray-400 text-sm py-3">
+                <svg class="animate-spin inline h-4 w-4 ml-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 22 5.373 22 12h-4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -458,86 +416,77 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
         </div>
     `;
 
-    // بررسی سلامت سرورها به صورت موازی و واکشی لینک‌های مستقیم
-    const directLinksPromise = window.DirectLinks
-        ? window.DirectLinks.findDetail({ title: titleEnglish || title, imdbId, type: 'movie', year })
+    // واکشی لینک‌های مستقیم (لینک‌های الماس مووی به‌دلیل محدودیت cross-origin <object> دیگر مخفی نمی‌شوند)
+    const directLinks = window.DirectLinks
+        ? await window.DirectLinks.findDetail({ title: titleEnglish || title, imdbId, type: 'movie', year })
             .then(detail => window.DirectLinks.extractMovieLinks(detail))
             .catch(() => [])
-        : Promise.resolve([]);
+        : [];
 
-    const [serverStatuses, directLinks] = await Promise.all([
-        Promise.all(
-            servers.map(async (server) => {
-                const url = `${server.baseUrl}${downloadPath}`;
-                const alive = await checkServerAlive(url);
-                return { ...server, url, alive };
-            })
-        ),
-        directLinksPromise
-    ]);
-
-    const availableServers = serverStatuses.filter(s => s.alive);
     const directLinksHtml = window.DirectLinks
         ? window.DirectLinks.renderMovieSection(directLinks, { title: titleEnglish || title, year, imdbId, tmdbId: movieId })
         : '';
 
-    // رندر لینک‌ها فقط در صورتی که سرور زنده و سالم باشد
-    let downloadLinksHtml = '';
-
-    if (availableServers.length > 0) {
-        downloadLinksHtml = availableServers.map(server => {
-            const reportUrl = buildBrokenReportUrl(server.name, server.url);
-            return `
-                <div class="flex items-center gap-1">
-                    <a href="${server.url}"
-                       class="bg-blue-600 text-white px-3 py-1.5 rounded-r hover:bg-blue-700 transition duration-200 text-sm font-medium flex items-center gap-1"
-                       rel="nofollow noopener" target="_blank">
-                        <span class="inline-block bg-green-700 text-green-100 text-xs rounded px-1.5 py-0.5 mr-1">✓ فعال</span>
-                        <span>دانلود (${server.name})</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+    const almasCardsHtml = servers.map(server => {
+        const url = `${server.baseUrl}${downloadPath}`;
+        const reportUrl = buildBrokenReportUrl(server.name, url);
+        return `
+            <div class="mj-link">
+                <a class="mj-dl" href="${url}" rel="nofollow noopener noreferrer" target="_blank">
+                    <span class="mj-meta">
+                        <span class="mj-name">سرور ${server.name}</span>
+                        <span class="mj-size">الماس مووی</span>
+                    </span>
+                    <span class="mj-cta" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" focusable="false">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
                         </svg>
-                    </a>
-                    <a href="${reportUrl}"
-                       class="bg-red-800 hover:bg-red-700 text-red-100 text-xs px-2 py-1.5 rounded-l transition duration-200 flex items-center"
-                       rel="nofollow noopener" target="_blank" title="گزارش لینک خراب">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </a>
-                </div>
-            `;
-        }).join('');
-    } else if (!directLinksHtml) {
-        downloadLinksHtml = `
-            <div class="w-full text-center py-3 px-4 bg-yellow-900/30 border border-yellow-700/50 rounded-xl text-yellow-200 text-sm">
-                <div class="font-medium mb-1">هنوز لینک دانلودی برای این فیلم بر روی سرورها قرار نگرفته است.</div>
-                <div class="text-xs text-yellow-300/70">به محض انتشار فایل در سرورها، لینک دانلود به صورت خودکار فعال می‌شود.</div>
+                    </span>
+                </a>
+                <a class="mj-report" href="${reportUrl}" rel="nofollow noopener noreferrer" target="_blank"
+                   aria-label="گزارش خرابی سرور ${server.name}" title="گزارش خرابی">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                    </svg>
+                </a>
             </div>
         `;
-    }
+    }).join('');
 
-    downloadLinksHtml += directLinksHtml;
-
-    downloadLinksHtml += `
-        <a href="${subtitleLink}"
-           class="bg-purple-600 text-white px-3 py-1.5 rounded hover:bg-purple-700 transition duration-200 text-sm font-medium flex items-center gap-1"
-           rel="nofollow noopener" target="_blank">
-            <span>دریافت زیرنویس</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-            </svg>
-        </a>
-        <button id="add-to-watchlist" class="bg-green-600 text-white px-3 py-1.5 rounded hover:bg-green-700 transition duration-200 text-sm font-medium flex items-center gap-1 opacity-50" disabled>
-            <span>واچ‌لیست</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-        </button>
+    const serversSectionHtml = `
+        <div class="dl-servers">
+            <div class="mj-head">
+                <h3 class="mj-title">سرورهای الماس مووی</h3>
+                <span class="mj-note">${servers.length} سرور</span>
+            </div>
+            <div class="dl-server-grid">${almasCardsHtml}</div>
+            <p class="mj-expiry">لینک‌ها مستقیم از سرور الماس مووی هستند؛ در صورت خرابی هر سرور می‌توانید آن را گزارش دهید.</p>
+        </div>
     `;
 
-    downloadLinksContainer.innerHTML = `<div class="flex flex-wrap justify-center gap-3">${downloadLinksHtml}</div>`;
-    console.log("Download links generated with health check.");
+    const actionsHtml = `
+        <div class="dl-actions">
+            <a href="${subtitleLink}" class="dl-btn dl-btn-sub" rel="nofollow noopener noreferrer" target="_blank">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                </svg>
+                <span>دریافت زیرنویس</span>
+            </a>
+            <button id="add-to-watchlist" type="button" class="dl-btn dl-btn-watch" aria-pressed="false">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                <span>افزودن به واچ‌لیست</span>
+            </button>
+        </div>
+    `;
+
+    downloadLinksContainer.innerHTML = `<div class="dl-stack">${directLinksHtml}${serversSectionHtml}${actionsHtml}</div>`;
+    console.log("Download links rendered (direct + AlmasMovie servers).");
 }
 
 /**
@@ -556,9 +505,13 @@ function setupWatchlistButton(currentMovieId, title) {
             ? window.WatchlistStore.has(normalizedMovieId, 'movie')
             : false;
 
+        watchlistButton.disabled = false;
+        watchlistButton.classList.remove('opacity-50', 'opacity-75');
+        watchlistButton.classList.toggle('is-saved', isInWatchlist);
+        watchlistButton.setAttribute('aria-pressed', String(isInWatchlist));
+
         const span = watchlistButton.querySelector('span');
         if (span) span.textContent = isInWatchlist ? 'در واچ‌لیست' : 'افزودن به واچ‌لیست';
-        watchlistButton.classList.toggle('opacity-75', isInWatchlist);
 
         const iconSvg = watchlistButton.querySelector('svg');
         if (iconSvg) {
@@ -572,9 +525,8 @@ function setupWatchlistButton(currentMovieId, title) {
 
     watchlistButton.addEventListener('click', () => {
         if (!window.WatchlistStore) return;
-        const added = window.WatchlistStore.toggle(normalizedMovieId, 'movie');
+        window.WatchlistStore.toggle(normalizedMovieId, 'movie');
         renderState();
-        watchlistButton.setAttribute('aria-pressed', String(added));
     });
 }
 

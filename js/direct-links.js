@@ -36,7 +36,7 @@
 
     function cleanLabel(value) {
         return String(value || '')
-            .replace(/[*\u25ba\u21e9]+/g, '')
+            .replace(/[*\u25ba\u21e9^]+/g, '')
             .replace(/\s+/g, ' ')
             .trim();
     }
