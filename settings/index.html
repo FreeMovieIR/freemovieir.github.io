@@ -91,6 +91,28 @@
             <p id="tvi-status-message" class="mt-3 text-sm"></p>
             <p id="tvi-stats" class="mt-1 text-xs text-gray-400"></p>
         </div>
+
+        <div id="stremio" class="bg-gray-800 p-6 rounded-lg shadow-md mt-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-semibold text-purple-400">اتصال به Stremio</h2>
+                <span class="text-xs px-2 py-1 rounded bg-purple-900 text-purple-200">پشتیبانی در اپلیکیشن</span>
+            </div>
+            <p class="text-gray-300 text-sm mb-4">
+                پروژه فیری مووی از
+                <a href="https://www.stremio.com/" target="_blank" rel="noopener" class="underline text-purple-400 hover:text-purple-300">Stremio</a>
+                پشتیبانی کامل دارد تا بتوانید کاتالوگ، استریم‌ها و کتابخانه خود را یکپارچه مدیریت کنید:
+            </p>
+            <ul class="text-gray-300 text-sm space-y-2 mb-4 list-disc list-inside">
+                <li><strong class="text-white">افزودن افزونه‌های Stremio:</strong> آدرس <code>manifest.json</code> (یا <code>stremio://</code>) افزونه‌ها را در تنظیمات اپ اضافه کنید تا استریم‌ها و زیرنویس‌ها نمایش داده شوند.</li>
+                <li><strong class="text-white">ارائه Addon محلی FreeMovie:</strong> آدرس <code>http://&lt;TV_IP&gt;:8765/stremio/manifest.json</code> را مستقیماً در Stremio نصب کنید.</li>
+                <li><strong class="text-white">باز کردن مستقیم در Stremio:</strong> دکمه «باز کردن در Stremio» در صفحه جزئیات فیلم و سریال (با پشتیبانی از نسخه وب).</li>
+                <li><strong class="text-white">همگام‌سازی اختیاری کتابخانه:</strong> اتصال اختیاری حساب Stremio با ذخیره محلی <code>authKey</code> بدون ذخیره رمز عبور.</li>
+            </ul>
+            <div class="flex flex-wrap gap-2">
+                <a href="/dl/" class="bg-purple-600 text-white font-bold px-4 py-2 rounded hover:bg-purple-700">دانلود اپلیکیشن FreeMovie TV</a>
+                <a href="https://www.stremio.com/" target="_blank" rel="noopener" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600">وب‌سایت Stremio</a>
+            </div>
+        </div>
     </main>
 
     <footer class="bg-gray-800 p-4 mt-auto w-full">
