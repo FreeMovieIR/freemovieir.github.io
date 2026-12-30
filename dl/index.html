@@ -176,6 +176,26 @@
 
         <!-- گرید دانلود -->
         <div class="download-grid" id="download-grid">
+            <!-- اکستنشن کروم Pulse Download Manager -->
+            <div class="download-card fade-in" data-platform="extension">
+                <img src="/images/pulse-icon.png" alt="آیکون Pulse Download Manager" class="rounded-2xl mb-3" style="max-width: 72px;">
+                <h3>اکستنشن کروم Pulse</h3>
+                <p>ارسال دانلودها، استریم‌های HLS/DASH و لینک‌های ویدیو از Chrome، Edge و Firefox به نرم‌افزار Pulse</p>
+                <a id="pulse-chrome-store-link" href="https://chromewebstore.google.com/detail/fffjienehakeaedhbemeliipndndhmcf" target="_blank" rel="noopener noreferrer" class="special">نصب از Chrome Web Store</a>
+                <a href="/pulse/#extension">معرفی و آموزش اتصال</a>
+                <p class="text-xs text-gray-400 mt-2">افزونه رسمی مرورگر · بدون نیاز به حساب کاربری</p>
+            </div>
+
+            <!-- نرم‌افزار Pulse Download Manager (همیشه آخرین نسخه از گیت‌هاب) -->
+            <div class="download-card fade-in" data-platform="windows mac linux android">
+                <img src="/images/pulse-icon.png" alt="آیکون Pulse Download Manager" class="rounded-2xl mb-3" style="max-width: 72px;">
+                <h3>Pulse Download Manager</h3>
+                <p>مدیریت دانلود متن‌باز و محلی‌محور برای ویندوز، مک، لینوکس و اندروید · پشتیبانی از HTTP، yt-dlp، HLS/DASH و تورنت</p>
+                <a id="pulse-app-link" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="special">دانلود آخرین نسخه (گیت‌هاب)</a>
+                <a href="/pulse/">معرفی و لینک همه نسخه‌ها</a>
+                <p id="pulse-app-version-meta" class="text-xs text-gray-400 mt-2">همیشه متصل به آخرین ریلیز گیت‌هاب</p>
+            </div>
+
             <!-- اکستنشن گوگل کروم (همیشه آخرین نسخه از گیت‌هاب) -->
             <div class="download-card fade-in" data-platform="extension">
                 <i class="fab fa-chrome text-5xl text-yellow-400 mb-3 block" aria-hidden="true"></i>
@@ -381,6 +401,7 @@
         hydrateLatestRelease('FreeMovieIR/freemovie-android-tv', 'tv-apk-link', 'tv-version-meta', ['.apk']);
         hydrateLatestRelease('FreeMovieIR/freemovie-android', 'mobile-apk-link', 'mobile-version-meta', ['.apk']);
         hydrateLatestRelease('FreeMovieIR/freemovie-android-tv-remote', 'remote-apk-link', 'remote-version-meta', ['.apk']);
+        hydrateLatestRelease('TheGreatAzizi/Pulse-Download-Manager', 'pulse-app-link', 'pulse-app-version-meta', []);
     </script>
     <script src="/js/layout.js" defer></script>
 </body>

@@ -133,6 +133,8 @@
                 <nav class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm mb-4">
                     <a href="/dl/" class="footer-link">دانلود اپلیکیشن</a>
                     <span class="text-slate-600">|</span>
+                    <a href="/pulse/" class="footer-link">دانلود منیجر Pulse</a>
+                    <span class="text-slate-600">|</span>
                     <a href="/developer/" class="footer-link">توسعه‌دهندگان</a>
                     <span class="text-slate-600">|</span>
                     <a href="/about-freemovie/" class="footer-link">درباره فیری مووی</a>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>مدیریت دانلود پالس (Pulse Download Manager) - معرفی و دانلود آخرین نسخه</title>
+    <meta name="description" content="معرفی کامل و دانلود همیشه آخرین نسخه نرم‌افزار متن‌باز Pulse Download Manager برای ویندوز، مک، لینوکس و اندروید به همراه اکستنشن رسمی گوگل کروم.">
+    <meta name="keywords" content="Pulse Download Manager, دانلود منیجر پالس, مدیریت دانلود متن باز, اکستنشن کروم پالس, دانلود فیلم و سریال">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="تیم فیری مووی">
+    <link rel="canonical" href="https://freemovieir.github.io/pulse/">
+    <meta property="og:title" content="Pulse Download Manager - معرفی و دانلود آخرین نسخه">
+    <meta property="og:description" content="مدیریت دانلود سریع، محلی‌محور و متن‌باز برای ویندوز، مک، لینوکس و اندروید با افزونه رسمی مرورگر کروم.">
+    <meta property="og:image" content="https://freemovieir.github.io/images/pulse-icon.png">
+    <meta property="og:url" content="https://freemovieir.github.io/pulse/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pulse Download Manager - معرفی و دانلود آخرین نسخه">
+    <meta name="twitter:description" content="یک اپ رایگان و متن‌باز برای دانلودهای مستقیم، استریم، تورنت و FTP به همراه اکستنشن کروم.">
+    <meta name="twitter:image" content="https://freemovieir.github.io/images/pulse-icon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/fav/favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="/fav/site.webmanifest">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Pulse Download Manager",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows, macOS, Linux, Android",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "downloadUrl": "https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest",
+      "codeRepository": "https://github.com/TheGreatAzizi/Pulse-Download-Manager/"
+    }
+    </script>
+    <script src="/analytics.js" defer></script>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="7978c39a-bec9-49d3-976a-8362dc9dfea2"></script>
+    <style>
+        .pulse-hero {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(800px 380px at 85% 0%, rgba(37, 99, 235, 0.22), transparent 60%),
+                radial-gradient(700px 360px at 10% 10%, rgba(245, 158, 11, 0.16), transparent 60%),
+                linear-gradient(180deg, var(--bg-soft), var(--bg));
+            border-bottom: 1px solid var(--border);
+        }
+        .pulse-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .pulse-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        }
+        .pulse-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            color: #93c5fd;
+        }
+        body:not(.dark) .pulse-badge {
+            background: rgba(37, 99, 235, 0.1);
+            color: #1d4ed8;
+            border-color: rgba(37, 99, 235, 0.25);
+        }
+        .pulse-btn-blue {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.72rem 1.35rem;
+            border-radius: 0.8rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+            background: #2563eb;
+            color: #ffffff;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .pulse-btn-blue:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        .pulse-dl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.7rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.86rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .pulse-dl-row:hover {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .pulse-muted {
+            color: var(--text-muted);
+        }
+        .pulse-ext-banner {
+            background:
+                radial-gradient(600px 260px at 0% 50%, rgba(37, 99, 235, 0.2), transparent 70%),
+                radial-gradient(500px 240px at 100% 0%, rgba(245, 158, 11, 0.14), transparent 70%),
+                var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+        }
+        .pulse-step-num {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #0f172a;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pulse-feature-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--accent-2);
+            font-size: 1.2rem;
+            margin-bottom: 0.9rem;
+        }
+        body:not(.dark) .pulse-feature-icon {
+            color: #b45309;
+        }
+    </style>
+</head>
+<body class="dark min-h-screen flex flex-col">
+    <div id="loading-bar"></div>
+
+    <header id="site-header" class="site-header"></header>
+
+    <main class="flex-1">
+        <!-- هیرو -->
+        <section class="pulse-hero">
+            <div class="container mx-auto px-4 py-12 sm:py-16">
+                <div class="max-w-4xl mx-auto text-center">
+                    <img src="/images/pulse-icon.png" alt="آیکون Pulse Download Manager" class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 rounded-2xl shadow-2xl">
+
+                    <div class="flex flex-wrap justify-center items-center gap-2 mb-4">
+                        <span class="pulse-badge" id="pulse-version-badge">
+                            <i class="fas fa-tag" aria-hidden="true"></i>
+                            <span id="pulse-latest-version">در حال بررسی آخرین نسخه…</span>
+                        </span>
+                        <span class="pulse-badge">
+                            <i class="fas fa-code-branch" aria-hidden="true"></i>
+                            <span>متن‌باز · GPL-3.0</span>
+                        </span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">
+                        مدیریت دانلود پالس
+                        <span class="block text-xl sm:text-2xl font-bold mt-2 pulse-muted">Pulse Download Manager</span>
+                    </h1>
+
+                    <p class="text-sm sm:text-lg pulse-muted max-w-2xl mx-auto leading-relaxed mb-8">
+                        یک اپ رایگان، سریع، محلی‌محور و متن‌باز برای مدیریت دانلودهای مستقیم، استریم‌های HLS/DASH، ویدیو و صدا از بیش از ۱۰۰۰ سایت، تورنت و FTP/FTPS — با پشتیبانی کامل از زبان فارسی (RTL).
+                    </p>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="#downloads" class="hero-btn hero-btn-primary">
+                            <i class="fas fa-download" aria-hidden="true"></i>
+                            دانلود آخرین نسخه
+                        </a>
+                        <a href="https://chromewebstore.google.com/detail/fffjienehakeaedhbemeliipndndhmcf" target="_blank" rel="noopener noreferrer" class="pulse-btn-blue">
+                            <i class="fab fa-chrome" aria-hidden="true"></i>
+                            نصب اکستنشن کروم
+                        </a>
+                        <a href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn-ghost">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                            مخزن گیت‌هاب
+                        </a>
+                    </div>
+
+                    <p id="pulse-release-meta" class="text-xs pulse-muted mt-5">
+                        لینک‌ها به‌صورت خودکار به آخرین نسخه منتشرشده در گیت‌هاب متصل هستند.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- بخش دانلود نسخه‌ها -->
+        <section id="downloads" class="container mx-auto px-4 py-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">
+                        <i class="fas fa-cloud-arrow-down text-amber-400 ml-2" aria-hidden="true"></i>
+                        دانلود آخرین نسخه Pulse
+                    </h2>
+                    <p class="text-sm pulse-muted">فایل مناسب سیستم‌عامل خود را انتخاب کنید؛ همه لینک‌ها به آخرین ریلیز گیت‌هاب متصل هستند.</p>
+                </div>
+                <a id="pulse-all-releases-link" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-amber-400 hover:underline shrink-0">
+                    مشاهده همه فایل‌ها در گیت‌هاب <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Windows -->
+                <article class="pulse-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fab fa-windows text-3xl text-blue-400" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="text-lg font-bold">ویندوز (Windows)</h3>
+                            <p class="text-xs pulse-muted">Windows 10 / 11 · نصب‌کننده و پرتابل</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 mt-2 flex-1" data-platform-list="windows">
+                        <a id="pulse-win-setup-x64" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">Setup (x64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-win-setup-x64">آخرین نسخه</span>
+                        </a>
+                        <a id="pulse-win-setup-arm64" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">Setup (Arm64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-win-setup-arm64">آخرین نسخه</span>
+                        </a>
+                        <a id="pulse-win-portable-x64" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">Portable (x64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-win-portable-x64">بدون نصب</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- macOS -->
+                <article class="pulse-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fab fa-apple text-3xl" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="text-lg font-bold">مک‌او‌اس (macOS)</h3>
+                            <p class="text-xs pulse-muted">Apple Silicon و Intel</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 mt-2 flex-1" data-platform-list="macos">
+                        <a id="pulse-mac-arm64-dmg" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">DMG (Apple Silicon / ARM64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-mac-arm64-dmg">آخرین نسخه</span>
+                        </a>
+                        <a id="pulse-mac-x64-dmg" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">DMG (Intel / x64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-mac-x64-dmg">آخرین نسخه</span>
+                        </a>
+                        <a id="pulse-mac-arm64-zip" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">ZIP (Apple Silicon)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-mac-arm64-zip">آرشیو اپ</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Linux -->
+                <article class="pulse-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fab fa-linux text-3xl text-amber-400" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="text-lg font-bold">لینوکس (Linux)</h3>
+                            <p class="text-xs pulse-muted">AppImage و بسته Debian/Ubuntu</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 mt-2 flex-1" data-platform-list="linux">
+                        <a id="pulse-linux-appimage" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">AppImage (x86_64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-linux-appimage">آخرین نسخه</span>
+                        </a>
+                        <a id="pulse-linux-deb" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">DEB (amd64)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-linux-deb">Debian / Ubuntu</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Android -->
+                <article class="pulse-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fab fa-android text-3xl text-emerald-400" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="text-lg font-bold">اندروید (Android)</h3>
+                            <p class="text-xs pulse-muted">اپلیکیشن بومی Kotlin با پشتیبانی از Pulse Share</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 mt-2 flex-1" data-platform-list="android">
+                        <a id="pulse-android-arm64" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">APK (arm64-v8a)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-android-arm64">پیشنهادی</span>
+                        </a>
+                        <a id="pulse-android-universal" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">APK (Universal)</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-android-universal">همه پردازنده‌ها</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Browser Extensions -->
+                <article class="pulse-card flex flex-col md:col-span-2 lg:col-span-2">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fas fa-puzzle-piece text-3xl text-sky-400" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="text-lg font-bold">افزونه‌های مرورگر</h3>
+                            <p class="text-xs pulse-muted">ارسال خودکار دانلودها، استریم‌ها و لینک‌های ویدیو از مرورگر به Pulse</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                        <a href="https://chromewebstore.google.com/detail/fffjienehakeaedhbemeliipndndhmcf" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold"><i class="fab fa-chrome text-blue-400 ml-1" aria-hidden="true"></i> Chrome Web Store</span>
+                            <span class="text-xs text-amber-400 font-bold">نصب مستقیم</span>
+                        </a>
+                        <a id="pulse-ext-chrome-zip" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold">Chrome / Edge ZIP</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-ext-chrome-zip">آفلاین</span>
+                        </a>
+                        <a id="pulse-ext-firefox-zip" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="pulse-dl-row">
+                            <span class="font-semibold"><i class="fab fa-firefox-browser text-orange-400 ml-1" aria-hidden="true"></i> Firefox ZIP</span>
+                            <span class="text-xs pulse-muted" data-size-for="pulse-ext-firefox-zip">نسخه ۱۴۰+</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- بخش معرفی افزونه کروم -->
+        <section id="extension" class="container mx-auto px-4 py-8">
+            <div class="pulse-ext-banner p-6 sm:p-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7">
+                        <span class="pulse-badge mb-4">
+                            <i class="fab fa-chrome" aria-hidden="true"></i>
+                            افزونه رسمی مرورگر
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">
+                            اکستنشن کروم Pulse Download Manager
+                        </h2>
+                        <p class="text-sm sm:text-base pulse-muted leading-relaxed mb-5">
+                            با نصب افزونه رسمی پالس از Chrome Web Store، دانلودها، ویدیوها و استریم‌های مرورگر را با یک کلیک یا به‌صورت خودکار به نرم‌افزار دسکتاپ Pulse ارسال کنید. اتصال از طریق پل محلی WebSocket روی <code dir="ltr" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-xs">127.0.0.1</code> انجام می‌شود و هیچ داده‌ای به سرور خارجی فرستاده نمی‌شود.
+                        </p>
+
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-6">
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>تصاحب خودکار دانلودها در Chrome، Edge و Brave</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>شناسایی و ضبط استریم‌های <code dir="ltr">.m3u8</code> و <code dir="ltr">.mpd</code></span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>انتقال کوکی‌های YouTube برای دانلود ویدیوهای نیازمند ورود</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>منوی کلیک‌راست، انتخاب چندلینک و میان‌بر <code dir="ltr">Alt+Shift+P</code></span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>امکان مستثنا کردن دامنه‌های دلخواه از تصاحب دانلود</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 mt-1" aria-hidden="true"></i>
+                                <span>پنجره بازشو با وضعیت اتصال و مدیریت سریع دانلودهای فعال</span>
+                            </li>
+                        </ul>
+
+                        <div class="flex flex-wrap gap-3">
+                            <a href="https://chromewebstore.google.com/detail/fffjienehakeaedhbemeliipndndhmcf" target="_blank" rel="noopener noreferrer" class="pulse-btn-blue">
+                                <i class="fab fa-chrome" aria-hidden="true"></i>
+                                دریافت از Chrome Web Store
+                            </a>
+                            <a id="pulse-ext-chrome-zip-secondary" href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn-ghost text-sm">
+                                <i class="fas fa-file-zipper" aria-hidden="true"></i>
+                                دانلود ZIP نسخه آخر
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="pulse-card">
+                            <h3 class="text-lg font-bold mb-4">راه‌اندازی سریع در ۳ قدم</h3>
+                            <ol class="space-y-4 text-sm">
+                                <li class="flex items-start gap-3">
+                                    <span class="pulse-step-num">۱</span>
+                                    <div>
+                                        <strong class="block mb-0.5">نصب و اجرای Pulse</strong>
+                                        <span class="pulse-muted">ابتدا آخرین نسخه Pulse را روی سیستم خود نصب و اجرا کنید.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="pulse-step-num">۲</span>
+                                    <div>
+                                        <strong class="block mb-0.5">فعال‌سازی اتصال مرورگر</strong>
+                                        <span class="pulse-muted">در برنامه وارد مسیر <code dir="ltr" class="text-xs">Settings → Tools → Browser extension</code> شوید و گزینه <strong>Enable browser integration</strong> را روشن کنید.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="pulse-step-num">۳</span>
+                                    <div>
+                                        <strong class="block mb-0.5">نصب افزونه و بررسی اتصال</strong>
+                                        <span class="pulse-muted">افزونه را از Chrome Web Store نصب کنید و روی آیکون آن بزنید تا وضعیت <strong>Connected</strong> نمایش داده شود.</span>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ویژگی‌های کلیدی -->
+        <section class="container mx-auto px-4 py-12">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">چرا Pulse Download Manager؟</h2>
+                <p class="text-sm pulse-muted">ترکیب دانلودهای روزمره و ابزارهای تخصصی در یک رابط کاربری تمیز و بدون حساب کاربری</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">موتور HTTP چنداتصاله</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">ادامه دانلود (Resume)، صف‌های زمان‌بندی‌شده، محدودیت سرعت، بازیابی لینک منقضی‌شده، دانلود دسته‌ای و توزیع چندشبکه روی چند کارت شبکه.</p>
+                </article>
+
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-film" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">ویدیو، صدا و استریم (yt-dlp + HLS/DASH)</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">پشتیبانی از YouTube و بیش از ۱۰۰۰ سایت، انتخاب کیفیت، استخراج صدا، دانلود زیرنویس و پلی‌لیست، و تشخیص مانیفست‌های <code dir="ltr">.m3u8</code> و <code dir="ltr">.mpd</code>.</p>
+                </article>
+
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-magnet" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">کلاینت BitTorrent و فید RSS</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">پشتیبانی از لینک‌های Magnet و فایل‌های <code dir="ltr">.torrent</code>، انتخاب فایل، آمار سیدر و لیچر، نسبت آپلود و مرور مستقیم فید رسمی Nyaa RSS.</p>
+                </article>
+
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-share-nodes" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">Pulse Share و Pulse Sync</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">ارسال و دریافت فایل روی شبکه محلی (سازگار با پروتکل LocalSend v2) و ادامه دانلودهای ناتمام بین دسکتاپ و اندروید بدون نیاز به اینترنت.</p>
+                </article>
+
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-server" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">FTP / FTPS و پروکسی</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">مرورگر دوپنله‌ای فایل‌های محلی و سرور با پشتیبانی از TLS صریح و Resume، به‌همراه پروکسی HTTP، HTTPS، SOCKS5 و SOCKS5H با احراز هویت اختیاری.</p>
+                </article>
+
+                <article class="pulse-card">
+                    <div class="pulse-feature-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">حریم خصوصی و متن‌باز</h3>
+                    <p class="text-sm pulse-muted leading-relaxed">کاملاً محلی‌محور، بدون نیاز به حساب کاربری و بدون تبلیغات. تنظیمات و تاریخچه روی دستگاه شما باقی می‌ماند و کد آن با مجوز GPL-3.0 در گیت‌هاب در دسترس است.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- دعوت به اقدام پایانی -->
+        <section class="container mx-auto px-4 pb-14">
+            <div class="pulse-card text-center py-8 px-6">
+                <h2 class="text-xl sm:text-2xl font-extrabold mb-2">آماده استفاده از Pulse هستید؟</h2>
+                <p class="text-sm pulse-muted max-w-xl mx-auto mb-5">
+                    صفحه دانلودهای فیری مووی را هم ببینید تا در کنار پالس، اپلیکیشن اندروید، اندروید تی‌وی و اکستنشن‌های فیری مووی را دریافت کنید.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <a href="https://github.com/TheGreatAzizi/Pulse-Download-Manager/releases/latest" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn-primary">
+                        <i class="fab fa-github" aria-hidden="true"></i>
+                        آخرین ریلیز Pulse
+                    </a>
+                    <a href="/dl/" class="hero-btn hero-btn-ghost">
+                        <i class="fas fa-box-open" aria-hidden="true"></i>
+                        همه دانلودهای فیری مووی
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer mt-auto"></footer>
+
+    <script src="/js/layout.js" defer></script>
+    <script src="/pulse/pulse.js" defer></script>
+</body>
+</html>
