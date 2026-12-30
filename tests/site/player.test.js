@@ -124,3 +124,145 @@ test('direct-links renders watch online play button pointing to /player/ with co
   assert.match(dl, /freeMoviePlayerContext/);
   assert.match(css, /\.mj-play\s*\{/);
 });
+
+function loadPlayerLogic() {
+  const code = read('player/player-logic.js');
+  const ctx = { globalThis: {} };
+  vm.runInNewContext(code, ctx);
+  return ctx.globalThis.FreeMoviePlayerLogic;
+}
+
+test('player-logic matches Android PlayerLogic behavior', () => {
+  const logic = loadPlayerLogic();
+
+  // Persian digits & time formatters
+  assert.equal(logic.toPersianDigits('23:45'), '۲۳:۴۵');
+  assert.equal(logic.formatTime(125), '02:05');
+  assert.equal(logic.formatTime(3661), '1:01:01');
+  assert.equal(logic.formatRemainingTime(60, 180), '-02:00');
+  assert.equal(logic.formatSpeedLabel(1.25), '۱.۲۵×');
+
+  // Reconnect exponential backoff
+  assert.equal(logic.reconnectBackoffMs(1), 2000);
+  assert.equal(logic.reconnectBackoffMs(2), 4000);
+  assert.equal(logic.reconnectBackoffMs(3), 8000);
+  assert.equal(logic.reconnectBackoffMs(5), 8000);
+
+  // Percent jump (0-9)
+  assert.equal(logic.calculatePercentJumpTarget(0, 1000), 0);
+  assert.equal(logic.calculatePercentJumpTarget(5, 1000), 500);
+  assert.equal(logic.calculatePercentJumpTarget(9, 1000), 900);
+  assert.equal(logic.calculatePercentJumpTarget(10, 1000), null);
+  assert.equal(logic.calculatePercentJumpTarget(3, 0), null);
+
+  // Skip intro visibility
+  assert.equal(logic.shouldShowSkipIntro(true, 5, 300), true);
+  assert.equal(logic.shouldShowSkipIntro(true, 15, 300), false);
+  assert.equal(logic.shouldShowSkipIntro(false, 5, 300), false);
+  assert.equal(logic.shouldShowSkipIntro(true, 5, 120), false);
+
+  // Resume prompt threshold
+  assert.equal(logic.shouldShowResumePrompt(10, 600), false);
+  assert.equal(logic.shouldShowResumePrompt(60, 600), true);
+  assert.equal(logic.shouldShowResumePrompt(590, 600), false);
+
+  // Quality label resolution
+  assert.equal(logic.resolveQualityLabel(3840, 2160), '4K');
+  assert.equal(logic.resolveQualityLabel(1920, 1080), '1080p');
+  assert.equal(logic.resolveQualityLabel(1280, 720), '720p');
+  assert.equal(logic.resolveQualityLabel(854, 480), '480p');
+
+  // Audio boost dB to gain
+  assert.equal(logic.dbToGain(0), 1);
+  assert.ok(logic.dbToGain(6) > 1.9 && logic.dbToGain(6) < 2.1);
+
+  // Bookmarks sorting
+  assert.deepEqual(
+    Array.from(logic.sortBookmarks([{ time: 90 }, { time: 15 }, { time: 45 }]).map(b => b.time)),
+    [15, 45, 90]
+  );
+
+  // Error classification
+  assert.equal(logic.classifyMediaError(2, 'https://a/b.mp4').kind, 'network');
+  assert.equal(logic.classifyMediaError(3, 'https://a/b.mkv').kind, 'unsupported_format');
+  assert.equal(logic.classifyMediaError(4, 'https://a/b.mp4').kind, 'source_not_found');
+  assert.match(logic.classifyMediaError(4, 'https://a/b.mkv').message, /MKV/);
+});
+
+test('player exposes Android-style drawer, skip intro, gestures, bookmarks, sleep timer, and detail CTAs', () => {
+  const html = read('player/index.html');
+  const css = read('player/player.css');
+  const js = read('player/player.js');
+  const dl = read('js/direct-links.js');
+  const siteCss = read('style.css');
+
+  assert.match(html, /\/player\/player-logic\.js/);
+  assert.match(html, /id="player-drawer"/);
+  assert.match(html, /id="btn-skip-intro"/);
+  assert.match(html, /id="brightness-overlay"/);
+  assert.match(html, /id="gesture-hud"/);
+  assert.match(html, /id="finish-chip"/);
+  assert.match(html, /id="sleep-chip"/);
+  assert.match(html, /id="btn-drawer-bookmarks"/);
+  assert.match(html, /id="btn-drawer-sleep"/);
+  assert.match(html, /id="btn-drawer-info"/);
+  assert.match(html, /id="btn-drawer-episodes"/);
+  assert.match(html, /id="error-switch-quality"/);
+  assert.match(html, /id="boost-list"/);
+
+  assert.match(css, /\.fm-drawer\s*\{/);
+  assert.match(css, /\.fm-skip-intro\s*\{/);
+  assert.match(css, /\.fm-gesture-hud\s*\{/);
+
+  assert.match(js, /tryAutoReconnect/);
+  assert.match(js, /applyAudioBoost/);
+  assert.match(js, /addCurrentBookmark/);
+  assert.match(js, /setSleepTimer/);
+  assert.match(js, /calculatePercentJumpTarget/);
+
+  assert.match(dl, /mj-watch-cta/);
+  assert.match(dl, /پخش آنلاین قسمت اول/);
+  assert.match(siteCss, /\.mj-watch-cta\s*\{/);
+});
+
+test('BandersnatchInteractive is only attached to movie 569547 / tt9495224', () => {
+  const dlSource = read('js/direct-links.js');
+  const movieJs = read('movie/movie.js');
+  const playerHtml = read('player/index.html');
+  const playerJs = read('player/player.js');
+
+  const ctx = {
+    window: { location: { href: 'https://freemovieir.github.io/movie/?id=569547' } },
+    document: { addEventListener() {} },
+    sessionStorage: { getItem() { return null; }, setItem() {} },
+    URL,
+    URLSearchParams,
+    console
+  };
+  ctx.window.window = ctx.window;
+  vm.runInNewContext(dlSource, ctx, { filename: 'js/direct-links.js' });
+
+  const links = [{ quality: '1080p', size: '2 GB', hint: '', url: 'https://cdn.example.com/bandersnatch.mp4' }];
+  const bandersnatchHtml = ctx.window.DirectLinks.renderMovieSection(links, {
+    title: 'Black Mirror: Bandersnatch',
+    year: '2018',
+    tmdbId: '569547',
+    imdbId: 'tt9495224'
+  });
+  const otherMovieHtml = ctx.window.DirectLinks.renderMovieSection(links, {
+    title: 'Some Other Movie',
+    year: '2024',
+    tmdbId: '12345',
+    imdbId: 'tt0000001'
+  });
+
+  assert.match(bandersnatchHtml, /https:\/\/freemovieir\.github\.io\/BandersnatchInteractive\/\?src=https%3A%2F%2Fcdn\.example\.com%2Fbandersnatch\.mp4/);
+  assert.match(bandersnatchHtml, /پخش تعاملی/);
+  assert.doesNotMatch(otherMovieHtml, /BandersnatchInteractive/);
+
+  assert.match(movieJs, /String\(movieId \|\| ''\) === '569547'/);
+  assert.match(movieJs, /mj-bandersnatch-block/);
+  assert.match(playerHtml, /id="bandersnatch-link"[^>]*hidden/);
+  assert.match(playerJs, /'bandersnatch-link'/);
+  assert.match(playerJs, /569547/);
+});

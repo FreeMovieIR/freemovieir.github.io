@@ -293,12 +293,50 @@
             </div>`;
     }
 
-    function sectionHead(countText) {
+    function sectionHead(countText, watchOnlineHtml = '') {
         return `
             <div class="mj-head">
-                <h3 class="mj-title">لینک‌های مستقیم</h3>
-                <span class="mj-note">${esc(countText)}</span>
+                <div class="mj-head-right">
+                    <h3 class="mj-title">لینک‌های مستقیم</h3>
+                    <span class="mj-note">${esc(countText)}</span>
+                </div>
+                ${watchOnlineHtml}
             </div>`;
+    }
+
+    function watchOnlineCta({ playerUrl, ctxId, url, seasonIndex, episodeIndex, label = 'پخش آنلاین' }) {
+        const extraAttrs = [
+            ctxId ? `data-fm-ctx="${esc(ctxId)}"` : '',
+            url ? `data-fm-url="${esc(url)}"` : '',
+            Number.isInteger(seasonIndex) ? `data-fm-season="${seasonIndex}"` : '',
+            Number.isInteger(episodeIndex) ? `data-fm-episode="${episodeIndex}"` : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+            <a class="mj-play mj-watch-cta" href="${esc(playerUrl)}" ${extraAttrs}
+               aria-label="${esc(label)} در پلیر فیری مووی">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                     aria-hidden="true" focusable="false">
+                    <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>${esc(label)}</span>
+            </a>`;
+    }
+
+    const BANDERSNATCH_TMDB_ID = '569547';
+    const BANDERSNATCH_IMDB_ID = 'tt9495224';
+    const BANDERSNATCH_PLAYER_BASE = 'https://freemovieir.github.io/BandersnatchInteractive/';
+
+    function isBandersnatch(context = {}) {
+        return String(context.tmdbId || '') === BANDERSNATCH_TMDB_ID
+            || String(context.imdbId || '').toLowerCase() === BANDERSNATCH_IMDB_ID;
+    }
+
+    function buildBandersnatchUrl(videoUrl = '') {
+        const clean = safeUrl(videoUrl);
+        return clean
+            ? `${BANDERSNATCH_PLAYER_BASE}?src=${encodeURIComponent(clean)}`
+            : BANDERSNATCH_PLAYER_BASE;
     }
 
     const EXPIRY_NOTE = 'لینک‌ها زمان‌دار هستند؛ اگر باز نشد صفحه را دوباره بارگذاری کنید.';
@@ -341,9 +379,33 @@
             return linkChip(item, reportUrl, what, { playerUrl, ctxId });
         }).join('');
 
+        const primaryUrl = buildPlayerUrl({
+            type: 'movie',
+            url: links[0].url,
+            title: context.title,
+            year: context.year,
+            tmdbId: context.tmdbId,
+            imdbId: context.imdbId
+        });
+        const ctaHtml = watchOnlineCta({
+            playerUrl: primaryUrl,
+            ctxId,
+            url: links[0].url,
+            label: links[0].quality ? `پخش آنلاین (${links[0].quality})` : 'پخش آنلاین'
+        });
+
+        const interactiveCtaHtml = isBandersnatch(context)
+            ? `<a class="mj-play mj-watch-cta" href="${esc(buildBandersnatchUrl(links[0].url))}" target="_blank" rel="noopener noreferrer" aria-label="پخش تعاملی Black Mirror: Bandersnatch">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>پخش تعاملی</span>
+            </a>`
+            : '';
+
         return `
             <div class="mj-block">
-                ${sectionHead(`${links.length} لینک`)}
+                ${sectionHead(`${links.length} لینک`, `${ctaHtml}${interactiveCtaHtml}`)}
                 <div class="mj-links">${itemsHtml}</div>
                 <p class="mj-expiry">${EXPIRY_NOTE}</p>
             </div>`;
@@ -403,9 +465,28 @@
         }).join('');
 
         const total = seasons.reduce((sum, s) => sum + s.episodes.length, 0);
+        const firstEp = seasons[0]?.episodes?.[0];
+        const ctaHtml = firstEp ? watchOnlineCta({
+            playerUrl: buildPlayerUrl({
+                type: 'tv',
+                url: firstEp.url,
+                title: context.title,
+                year: context.year,
+                tmdbId: context.tmdbId,
+                imdbId: context.imdbId,
+                seasonIndex: 0,
+                episodeIndex: 0
+            }),
+            ctxId,
+            url: firstEp.url,
+            seasonIndex: 0,
+            episodeIndex: 0,
+            label: 'پخش آنلاین قسمت اول'
+        }) : '';
+
         return `
             <div class="mj-block">
-                ${sectionHead(`${total} قسمت`)}
+                ${sectionHead(`${total} قسمت`, ctaHtml)}
                 <div class="mj-seasons">${seasonsHtml}</div>
                 <p class="mj-expiry">${EXPIRY_NOTE}</p>
             </div>`;
@@ -416,6 +497,8 @@
         extractMovieLinks,
         extractSeasons,
         renderMovieSection,
-        renderSeriesSection
+        renderSeriesSection,
+        isBandersnatch,
+        buildBandersnatchUrl
     };
 })(window);

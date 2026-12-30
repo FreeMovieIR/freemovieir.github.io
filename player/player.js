@@ -4,7 +4,9 @@
     const PREFS_KEY = 'fm_player_prefs_v1';
     const PROGRESS_KEY = 'fm_watch_progress_v1';
     const CONTEXT_KEY = 'freeMoviePlayerContext';
+    const BOOKMARKS_KEY = 'fm_bookmarks_v1';
     const SUB_API = window.FreeMovieSubtitle;
+    const LOGIC = window.FreeMoviePlayerLogic;
 
     const DEFAULT_PREFS = {
         volume: 1,
@@ -18,7 +20,9 @@
         subBottom: 12,
         subBold: true,
         subOffset: 0,
-        fitMode: 'contain'
+        fitMode: 'contain',
+        audioBoostDb: 0,
+        showRemaining: false
     };
 
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -57,7 +61,19 @@
         autoNextDismissedForEp: '',
         resumePromptTarget: null,
         isDraggingProgress: false,
-        lastSavedAt: 0
+        lastSavedAt: 0,
+        activeDrawer: '',
+        reconnectAttempts: 0,
+        reconnectTimer: null,
+        sleepMinutes: 0,
+        sleepEndsAt: 0,
+        sleepTimer: null,
+        audioCtx: null,
+        gainNode: null,
+        mediaSrcNode: null,
+        audioBoostFailed: false,
+        brightness: 1,
+        gestureHudTimer: null
     };
 
     // Cached DOM references
@@ -66,7 +82,7 @@
     function cacheDom() {
         const ids = [
             'player-layout', 'player-shell', 'video', 'subtitle-layer',
-            'top-title', 'top-chip', 'now-title', 'now-meta', 'back-link',
+            'top-title', 'top-chip', 'now-title', 'now-meta', 'back-link', 'bandersnatch-link',
             'header-sub', 'toast', 'seek-left', 'seek-right',
             'spinner', 'big-play', 'error-card', 'error-title', 'error-msg',
             'error-retry', 'error-download',
@@ -80,12 +96,17 @@
             'sub-size', 'sub-size-val', 'sub-bg', 'sub-bg-val', 'sub-bottom', 'sub-bottom-val',
             'sub-color', 'sub-bold', 'sub-file-input', 'sub-status', 'sub-clear',
             'btn-quality', 'quality-label', 'quality-popover', 'quality-list',
-            'btn-settings', 'settings-popover', 'speed-list', 'fit-list', 'autonext-check',
+            'btn-settings', 'settings-popover', 'speed-list', 'fit-list', 'boost-list', 'autonext-check',
             'btn-pip', 'btn-fullscreen', 'btn-shortcuts', 'btn-watch-party',
             'episodes-sidebar', 'season-select', 'episode-list', 'ep-count-badge',
             'quality-card', 'quality-pills',
             'input-video-url', 'input-sub-url', 'btn-load-manual', 'btn-load-sub-url',
-            'shortcuts-modal', 'shortcuts-close'
+            'shortcuts-modal', 'shortcuts-close',
+            'brightness-overlay', 'gesture-hud', 'gesture-hud-label', 'gesture-hud-bar', 'gesture-hud-fill',
+            'sleep-chip', 'sleep-chip-text', 'finish-chip', 'btn-skip-intro',
+            'player-drawer', 'drawer-title', 'drawer-body', 'drawer-close',
+            'btn-drawer-episodes', 'btn-drawer-bookmarks', 'btn-drawer-sleep', 'btn-drawer-info',
+            'error-switch-quality'
         ];
         ids.forEach(id => {
             el[id] = document.getElementById(id);
@@ -218,6 +239,9 @@
         el['error-card'].hidden = false;
         el['error-title'].textContent = title || 'خطا در پخش ویدیو';
         el['error-msg'].textContent = msg || 'بارگذاری ویدیو ناموفق بود. ممکن است لینک منقضی شده باشد یا مرورگر این فرمت را پشتیبانی نکند.';
+        if (el['error-switch-quality']) {
+            el['error-switch-quality'].hidden = !(state.qualities.length > 1 || state.hlsLevels.length > 1);
+        }
         if (downloadUrl && el['error-download']) {
             el['error-download'].href = downloadUrl;
             el['error-download'].hidden = false;
@@ -440,6 +464,8 @@
 
         hideError();
         hideAutoNext();
+        clearReconnectTimer();
+        state.reconnectAttempts = 0;
         setLoading(true);
         destroyHls();
 
@@ -652,6 +678,7 @@
         const isSeries = state.mode === 'tv' && state.seasons.length > 0;
         el['episodes-sidebar'].hidden = !isSeries;
         el['player-layout'].classList.toggle('has-sidebar', isSeries);
+        if (el['btn-drawer-episodes']) el['btn-drawer-episodes'].hidden = !isSeries;
         if (!isSeries) {
             updateEpisodeNavButtons();
             return;
@@ -819,6 +846,19 @@
                 el['back-link'].hidden = true;
             }
         }
+        if (el['bandersnatch-link']) {
+            const isBandersnatch = String(state.tmdbId || '') === '569547'
+                || String(state.imdbId || '').toLowerCase() === 'tt9495224';
+            if (isBandersnatch) {
+                const base = 'https://freemovieir.github.io/BandersnatchInteractive/';
+                el['bandersnatch-link'].href = state.currentUrl
+                    ? `${base}?src=${encodeURIComponent(state.currentUrl)}`
+                    : base;
+                el['bandersnatch-link'].hidden = false;
+            } else {
+                el['bandersnatch-link'].hidden = true;
+            }
+        }
         document.title = `${displayTitle} | پلیر فیری مووی`;
     }
 
@@ -855,6 +895,378 @@
             });
         }
         if (el['autonext-check']) el['autonext-check'].checked = !!state.prefs.autoNext;
+        renderBoostButtons();
+    }
+
+    function renderBoostButtons() {
+        if (!el['boost-list']) return;
+        const opts = LOGIC ? LOGIC.AUDIO_BOOST_DB_OPTIONS : [0, 3, 6, 9];
+        el['boost-list'].innerHTML = '';
+        opts.forEach(db => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `fm-chip-btn${(state.prefs.audioBoostDb || 0) === db ? ' is-active' : ''}`;
+            btn.textContent = db === 0 ? 'عادی' : `+${db}dB`;
+            btn.addEventListener('click', () => {
+                applyAudioBoost(db);
+                renderBoostButtons();
+            });
+            el['boost-list'].appendChild(btn);
+        });
+    }
+
+    function applyAudioBoost(db) {
+        const nextDb = Number(db) || 0;
+        state.prefs.audioBoostDb = nextDb;
+        savePrefs();
+        if (nextDb === 0 && !state.gainNode) {
+            showToast('تقویت صدا: عادی');
+            return;
+        }
+        if (state.audioBoostFailed) {
+            showToast('تقویت صدا برای این سرور به‌دلیل محدودیت مرورگر فعال نمی‌شود');
+            return;
+        }
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!state.audioCtx) {
+                state.audioCtx = new AudioCtx();
+                state.mediaSrcNode = state.audioCtx.createMediaElementSource(el.video);
+                state.gainNode = state.audioCtx.createGain();
+                state.mediaSrcNode.connect(state.gainNode);
+                state.gainNode.connect(state.audioCtx.destination);
+            }
+            if (state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume().catch(() => {});
+            }
+            const gainVal = LOGIC ? LOGIC.dbToGain(nextDb) : Math.pow(10, nextDb / 20);
+            state.gainNode.gain.value = gainVal;
+            showToast(nextDb === 0 ? 'تقویت صدا: عادی' : `تقویت صدا: +${nextDb}dB`);
+        } catch {
+            state.audioBoostFailed = true;
+            showToast('تقویت صدا در این پخش پشتیبانی نمی‌شود');
+        }
+    }
+
+    // ---- Android-Style Bookmarks, Sleep Timer, Auto-Reconnect, Drawer ----
+    function loadAllBookmarks() {
+        try {
+            return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '{}') || {};
+        } catch {
+            return {};
+        }
+    }
+
+    function saveAllBookmarks(map) {
+        try {
+            localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(map));
+        } catch {
+            // ignore
+        }
+    }
+
+    function getCurrentBookmarks() {
+        const key = progressKeyForCurrent();
+        if (!key) return [];
+        const raw = loadAllBookmarks()[key] || [];
+        return LOGIC ? LOGIC.sortBookmarks(raw) : raw;
+    }
+
+    function addCurrentBookmark() {
+        const key = progressKeyForCurrent();
+        const cur = Number.isFinite(el.video.currentTime) ? Math.floor(el.video.currentTime) : 0;
+        if (!key || cur <= 0) {
+            showToast('ابتدا پخش ویدیو را شروع کنید');
+            return;
+        }
+        const map = loadAllBookmarks();
+        const list = Array.isArray(map[key]) ? map[key] : [];
+        if (list.some(b => Math.abs(b.time - cur) <= 3)) {
+            showToast('این لحظه قبلاً نشانک‌گذاری شده است');
+            return;
+        }
+        list.push({
+            id: `bm_${Date.now()}`,
+            time: cur,
+            label: `نشانک در ${formatTime(cur)}`
+        });
+        map[key] = LOGIC ? LOGIC.sortBookmarks(list) : list;
+        saveAllBookmarks(map);
+        showToast(`نشانک ذخیره شد: ${formatTime(cur)}`);
+        if (state.activeDrawer === 'bookmarks') renderDrawer();
+    }
+
+    function deleteBookmark(id) {
+        const key = progressKeyForCurrent();
+        if (!key) return;
+        const map = loadAllBookmarks();
+        map[key] = (map[key] || []).filter(b => b.id !== id);
+        saveAllBookmarks(map);
+        if (state.activeDrawer === 'bookmarks') renderDrawer();
+    }
+
+    function setSleepTimer(minutes) {
+        clearInterval(state.sleepTimer);
+        state.sleepTimer = null;
+        state.sleepMinutes = Number(minutes) || 0;
+        if (state.sleepMinutes <= 0) {
+            state.sleepEndsAt = 0;
+            updateSleepUi();
+            showToast('تایمر خواب خاموش شد');
+            if (state.activeDrawer === 'sleep') renderDrawer();
+            return;
+        }
+        state.sleepEndsAt = Date.now() + state.sleepMinutes * 60 * 1000;
+        updateSleepUi();
+        showToast(`تایمر خواب تنظیم شد: ${state.sleepMinutes} دقیقه`);
+        state.sleepTimer = setInterval(() => {
+            const remMs = state.sleepEndsAt - Date.now();
+            if (remMs <= 0) {
+                clearInterval(state.sleepTimer);
+                state.sleepTimer = null;
+                state.sleepMinutes = 0;
+                state.sleepEndsAt = 0;
+                el.video.pause();
+                showToast('تایمر خواب به پایان رسید — پخش متوقف شد');
+                updateSleepUi();
+                if (state.activeDrawer === 'sleep') renderDrawer();
+                return;
+            }
+            updateSleepUi();
+        }, 1000);
+        if (state.activeDrawer === 'sleep') renderDrawer();
+    }
+
+    function updateSleepUi() {
+        const active = state.sleepEndsAt > Date.now();
+        if (el['btn-drawer-sleep']) el['btn-drawer-sleep'].classList.toggle('is-active', active);
+        if (!el['sleep-chip'] || !el['sleep-chip-text']) return;
+        if (!active) {
+            el['sleep-chip'].hidden = true;
+            return;
+        }
+        const remSec = Math.ceil((state.sleepEndsAt - Date.now()) / 1000);
+        el['sleep-chip'].hidden = false;
+        el['sleep-chip-text'].textContent = formatTime(remSec);
+    }
+
+    function clearReconnectTimer() {
+        if (state.reconnectTimer) {
+            clearTimeout(state.reconnectTimer);
+            state.reconnectTimer = null;
+        }
+    }
+
+    function tryAutoReconnect() {
+        const maxAttempts = LOGIC ? LOGIC.MAX_AUTO_RECONNECT_ATTEMPTS : 3;
+        if (!state.currentUrl || state.reconnectAttempts >= maxAttempts) {
+            return false;
+        }
+        state.reconnectAttempts += 1;
+        const delay = LOGIC ? LOGIC.reconnectBackoffMs(state.reconnectAttempts) : 2000 * state.reconnectAttempts;
+        const savedTime = Number.isFinite(el.video.currentTime) ? el.video.currentTime : 0;
+        setLoading(true);
+        showToast(`تلاش مجدد برای اتصال (${state.reconnectAttempts}/${maxAttempts})...`);
+        clearReconnectTimer();
+        state.reconnectTimer = setTimeout(() => {
+            loadMediaSource(state.currentUrl, { preserveTime: false, resumeTime: savedTime, autoplay: true });
+        }, delay);
+        return true;
+    }
+
+    function showGestureHud(label, fraction = null) {
+        if (!el['gesture-hud'] || !el['gesture-hud-label']) return;
+        el['gesture-hud-label'].textContent = label;
+        if (fraction == null) {
+            el['gesture-hud-bar'].hidden = true;
+        } else {
+            el['gesture-hud-bar'].hidden = false;
+            el['gesture-hud-fill'].style.width = `${Math.round(Math.min(1, Math.max(0, fraction)) * 100)}%`;
+        }
+        el['gesture-hud'].hidden = false;
+        clearTimeout(state.gestureHudTimer);
+        state.gestureHudTimer = setTimeout(() => {
+            el['gesture-hud'].hidden = true;
+        }, 850);
+    }
+
+    function toggleDrawer(kind) {
+        if (state.activeDrawer === kind) {
+            closeDrawer();
+            return;
+        }
+        closeAllPopovers();
+        state.activeDrawer = kind;
+        renderDrawer();
+        el['player-drawer'].hidden = false;
+        resetIdleTimer();
+    }
+
+    function closeDrawer() {
+        state.activeDrawer = '';
+        if (el['player-drawer']) el['player-drawer'].hidden = true;
+        ['btn-drawer-episodes', 'btn-drawer-bookmarks', 'btn-drawer-sleep', 'btn-drawer-info'].forEach(id => {
+            if (el[id]) el[id].classList.remove('is-active');
+        });
+    }
+
+    function renderDrawer() {
+        const titleEl = el['drawer-title'];
+        const bodyEl = el['drawer-body'];
+        if (!titleEl || !bodyEl) return;
+
+        ['btn-drawer-episodes', 'btn-drawer-bookmarks', 'btn-drawer-sleep', 'btn-drawer-info'].forEach(id => {
+            if (el[id]) el[id].classList.remove('is-active');
+        });
+
+        bodyEl.innerHTML = '';
+
+        if (state.activeDrawer === 'episodes') {
+            el['btn-drawer-episodes']?.classList.add('is-active');
+            titleEl.textContent = 'فصل‌ها و قسمت‌ها';
+            if (!state.seasons.length) {
+                bodyEl.innerHTML = '<p class="fm-note-text">قسمتی برای نمایش وجود ندارد.</p>';
+                return;
+            }
+            const select = document.createElement('select');
+            select.className = 'fm-season-select';
+            state.seasons.forEach((s, idx) => {
+                const opt = document.createElement('option');
+                opt.value = String(idx);
+                opt.textContent = `${s.name} (${s.episodes.length} قسمت)`;
+                if (idx === state.seasonIndex) opt.selected = true;
+                select.appendChild(opt);
+            });
+            select.addEventListener('change', e => {
+                state.seasonIndex = parseInt(e.target.value, 10) || 0;
+                renderEpisodesSidebar();
+                renderDrawer();
+            });
+            bodyEl.appendChild(select);
+
+            const progressMap = loadAllProgress();
+            const season = state.seasons[state.seasonIndex];
+            (season?.episodes || []).forEach((ep, eIdx) => {
+                const saved = progressMap[episodeWatchedKey(state.seasonIndex, eIdx)];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `fm-ep-item${eIdx === state.episodeIndex ? ' is-active' : ''}`;
+                btn.innerHTML = `
+                    <span class="fm-ep-name">${escapeHtml(ep.name ? `قسمت ${ep.name}` : `قسمت ${eIdx + 1}`)}</span>
+                    <span class="fm-ep-meta">${saved?.watched ? '<i class="fas fa-check-circle fm-ep-watched"></i>' : ''}${ep.size ? escapeHtml(ep.size) : ''}</span>`;
+                btn.addEventListener('click', () => {
+                    playEpisode(state.seasonIndex, eIdx);
+                    closeDrawer();
+                });
+                bodyEl.appendChild(btn);
+            });
+            return;
+        }
+
+        if (state.activeDrawer === 'bookmarks') {
+            el['btn-drawer-bookmarks']?.classList.add('is-active');
+            titleEl.textContent = 'نشانک‌های زمانی';
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'fm-btn fm-btn-primary';
+            addBtn.style.width = '100%';
+            addBtn.innerHTML = `<i class="fas fa-bookmark"></i> افزودن نشانک در ${formatTime(el.video.currentTime)}`;
+            addBtn.addEventListener('click', addCurrentBookmark);
+            bodyEl.appendChild(addBtn);
+
+            const list = getCurrentBookmarks();
+            if (!list.length) {
+                const empty = document.createElement('p');
+                empty.className = 'fm-note-text';
+                empty.textContent = 'هنوز نشانکی ذخیره نکرده‌اید. می‌توانید لحظات مهم را اینجا ثبت کنید (کلید L).';
+                bodyEl.appendChild(empty);
+                return;
+            }
+            list.forEach(bm => {
+                const row = document.createElement('div');
+                row.className = 'fm-bookmark-row';
+                const jump = document.createElement('button');
+                jump.type = 'button';
+                jump.className = 'fm-bookmark-jump';
+                jump.innerHTML = `<span>${escapeHtml(bm.label || 'نشانک')}</span><span class="fm-bookmark-time">${formatTime(bm.time)}</span>`;
+                jump.addEventListener('click', () => {
+                    if (Number.isFinite(el.video.duration)) {
+                        el.video.currentTime = Math.min(el.video.duration, Math.max(0, bm.time));
+                        renderActiveSubtitleCues();
+                        updateTimeUi();
+                        showToast(`پرش به ${formatTime(bm.time)}`);
+                    }
+                });
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'fm-mini-btn';
+                del.setAttribute('aria-label', 'حذف نشانک');
+                del.innerHTML = '<i class="fas fa-trash"></i>';
+                del.addEventListener('click', () => deleteBookmark(bm.id));
+                row.appendChild(jump);
+                row.appendChild(del);
+                bodyEl.appendChild(row);
+            });
+            return;
+        }
+
+        if (state.activeDrawer === 'sleep') {
+            el['btn-drawer-sleep']?.classList.add('is-active');
+            titleEl.textContent = 'تایمر خواب';
+            const opts = LOGIC ? LOGIC.SLEEP_TIMER_MINUTES : [0, 15, 30, 60, 90];
+            opts.forEach(min => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `fm-menu-item${state.sleepMinutes === min ? ' is-selected' : ''}`;
+                btn.innerHTML = `<span>${min === 0 ? 'خاموش' : `${min} دقیقه`}</span>`;
+                btn.addEventListener('click', () => setSleepTimer(min));
+                bodyEl.appendChild(btn);
+            });
+            const note = document.createElement('p');
+            note.className = 'fm-note-text';
+            note.textContent = state.sleepEndsAt > Date.now()
+                ? `پخش به‌صورت خودکار پس از پایان شمارش متوقف می‌شود.`
+                : 'با فعال‌سازی تایمر خواب، ویدیو در زمان مشخص متوقف خواهد شد.';
+            bodyEl.appendChild(note);
+            return;
+        }
+
+        if (state.activeDrawer === 'info') {
+            el['btn-drawer-info']?.classList.add('is-active');
+            titleEl.textContent = 'اطلاعات فنی پخش';
+            const v = el.video;
+            const resLabel = (LOGIC && v.videoWidth && v.videoHeight)
+                ? `${v.videoWidth}×${v.videoHeight} (${LOGIC.resolveQualityLabel(v.videoWidth, v.videoHeight)})`
+                : 'نامشخص';
+            let bufferedAhead = 0;
+            if (v.buffered && v.buffered.length > 0) {
+                bufferedAhead = Math.max(0, Math.round(v.buffered.end(v.buffered.length - 1) - v.currentTime));
+            }
+            const formatGuess = /\.m3u8(\?|$)/i.test(state.currentUrl) ? 'HLS (M3U8)'
+                : /\.mkv(\?|$)/i.test(state.currentUrl) ? 'MKV'
+                : /\.webm(\?|$)/i.test(state.currentUrl) ? 'WebM'
+                : state.currentUrl ? 'MP4 / Direct' : '—';
+            const speedLbl = LOGIC ? LOGIC.formatSpeedLabel(state.prefs.playbackRate) : `${state.prefs.playbackRate}x`;
+            const rows = [
+                ['کیفیت / رزولوشن', resLabel],
+                ['نوع جریان', formatGuess],
+                ['بافر آماده', `${bufferedAhead}s`],
+                ['سرعت پخش', speedLbl],
+                ['نسبت تصویر', state.prefs.fitMode],
+                ['تقویت صدا', (state.prefs.audioBoostDb || 0) === 0 ? '0dB' : `+${state.prefs.audioBoostDb}dB`],
+                ['تعداد خطوط زیرنویس', String(state.cues.length)]
+            ];
+            const grid = document.createElement('div');
+            grid.className = 'fm-info-grid';
+            rows.forEach(([k, val]) => {
+                const r = document.createElement('div');
+                r.className = 'fm-info-row';
+                r.innerHTML = `<span>${escapeHtml(k)}</span><strong>${escapeHtml(val)}</strong>`;
+                grid.appendChild(r);
+            });
+            bodyEl.appendChild(grid);
+        }
     }
 
     function setPlaybackRate(rate) {
@@ -880,7 +1292,27 @@
         const cur = Number.isFinite(v.currentTime) ? v.currentTime : 0;
         const dur = Number.isFinite(v.duration) ? v.duration : 0;
         if (el['time-display']) {
-            el['time-display'].textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+            if (state.prefs.showRemaining && dur > 0) {
+                const remText = LOGIC ? LOGIC.formatRemainingTime(cur, dur) : `-${formatTime(dur - cur)}`;
+                el['time-display'].textContent = `${formatTime(cur)} / ${remText}`;
+            } else {
+                el['time-display'].textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+            }
+        }
+        if (el['finish-chip']) {
+            if (dur > 60 && LOGIC) {
+                const finish = LOGIC.formatFinishTimePersian(Date.now(), Math.max(0, dur - cur), state.prefs.playbackRate);
+                el['finish-chip'].textContent = finish ? `پایان: ${finish}` : '';
+                el['finish-chip'].hidden = !finish;
+            } else {
+                el['finish-chip'].hidden = true;
+            }
+        }
+        if (el['btn-skip-intro']) {
+            const showSkip = LOGIC
+                ? LOGIC.shouldShowSkipIntro(state.mode === 'tv', cur, dur)
+                : false;
+            el['btn-skip-intro'].hidden = !showSkip;
         }
         if (dur > 0 && !state.isDraggingProgress) {
             const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
@@ -1106,7 +1538,13 @@
         v.addEventListener('play', () => { updatePlayButtonUi(); resetIdleTimer(); });
         v.addEventListener('pause', () => { updatePlayButtonUi(); persistProgress(true); resetIdleTimer(); });
         v.addEventListener('waiting', () => setLoading(true));
-        v.addEventListener('playing', () => { setLoading(false); hideError(); updatePlayButtonUi(); });
+        v.addEventListener('playing', () => {
+            state.reconnectAttempts = 0;
+            clearReconnectTimer();
+            setLoading(false);
+            hideError();
+            updatePlayButtonUi();
+        });
         v.addEventListener('canplay', () => setLoading(false));
         v.addEventListener('timeupdate', () => {
             updateTimeUi();
@@ -1123,9 +1561,14 @@
             if (state.mode === 'tv') maybeTriggerAutoNext();
         });
         v.addEventListener('error', () => {
-            if (state.currentUrl) {
-                showError('خطا در پخش ویدیو', 'ممکن است لینک منقضی شده باشد، دسترسی مستقیم مسدود باشد یا مرورگر فرمت فایل (مثل MKV با کدک خاص) را پشتیبانی نکند.', state.currentUrl);
-            }
+            if (!state.currentUrl) return;
+            const code = v.error?.code || 0;
+            // Auto-reconnect on transient network/unknown errors before showing blocking card
+            if ((code === 2 || code === 0) && tryAutoReconnect()) return;
+            const info = LOGIC
+                ? LOGIC.classifyMediaError(code, state.currentUrl)
+                : { title: 'خطا در پخش ویدیو', message: 'ممکن است لینک منقضی شده باشد یا مرورگر این فرمت را پشتیبانی نکند.' };
+            showError(info.title, info.message, state.currentUrl);
         });
         v.addEventListener('volumechange', updateVolumeUi);
 
@@ -1262,8 +1705,88 @@
 
         // Prompts & Retry
         el['error-retry'].addEventListener('click', () => {
+            state.reconnectAttempts = 0;
             if (state.currentUrl) loadMediaSource(state.currentUrl, { autoplay: true });
         });
+        if (el['error-switch-quality']) {
+            el['error-switch-quality'].addEventListener('click', () => {
+                if (state.qualities.length > 1) {
+                    const nextIdx = (state.activeQualityIndex + 1) % state.qualities.length;
+                    selectMovieQuality(nextIdx);
+                } else {
+                    togglePopover(el['quality-popover']);
+                }
+            });
+        }
+        if (el['time-display']) {
+            el['time-display'].addEventListener('click', () => {
+                state.prefs.showRemaining = !state.prefs.showRemaining;
+                savePrefs();
+                updateTimeUi();
+            });
+        }
+        if (el['btn-skip-intro']) {
+            el['btn-skip-intro'].addEventListener('click', () => {
+                const jump = LOGIC ? LOGIC.SKIP_INTRO_SECONDS : 85;
+                seekBy(jump);
+                el['btn-skip-intro'].hidden = true;
+            });
+        }
+        el['btn-drawer-episodes']?.addEventListener('click', e => { e.stopPropagation(); toggleDrawer('episodes'); });
+        el['btn-drawer-bookmarks']?.addEventListener('click', e => { e.stopPropagation(); toggleDrawer('bookmarks'); });
+        el['btn-drawer-sleep']?.addEventListener('click', e => { e.stopPropagation(); toggleDrawer('sleep'); });
+        el['btn-drawer-info']?.addEventListener('click', e => { e.stopPropagation(); toggleDrawer('info'); });
+        el['drawer-close']?.addEventListener('click', closeDrawer);
+
+        // Mobile vertical swipe gestures (left = brightness dim, right = volume)
+        let touchState = null;
+        shell.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1 || e.target.closest('.fm-controls, .fm-drawer, .fm-popover, .fm-prompt-overlay, .fm-error-card, button, input, select')) {
+                touchState = null;
+                return;
+            }
+            const t = e.touches[0];
+            const rect = shell.getBoundingClientRect();
+            touchState = {
+                startX: t.clientX,
+                startY: t.clientY,
+                isLeft: (t.clientX - rect.left) < rect.width / 2,
+                startBrightness: state.brightness,
+                startVolume: v.muted ? 0 : v.volume,
+                active: false
+            };
+        }, { passive: true });
+        shell.addEventListener('touchmove', e => {
+            if (!touchState || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dy = touchState.startY - t.clientY;
+            const dx = Math.abs(t.clientX - touchState.startX);
+            if (!touchState.active && Math.abs(dy) > 16 && Math.abs(dy) > dx * 1.4) {
+                touchState.active = true;
+            }
+            if (!touchState.active) return;
+            const delta = dy / (shell.clientHeight * 0.7 || 240);
+            if (touchState.isLeft) {
+                const next = Math.min(1, Math.max(0.25, touchState.startBrightness + delta));
+                state.brightness = next;
+                if (el['brightness-overlay']) {
+                    el['brightness-overlay'].style.opacity = String((1 - next) * 0.85);
+                }
+                const pct = Math.round(((next - 0.25) / 0.75) * 100);
+                showGestureHud(`روشنایی ${LOGIC ? LOGIC.toPersianDigits(pct) : pct}٪`, (next - 0.25) / 0.75);
+            } else {
+                const nextVol = Math.min(1, Math.max(0, touchState.startVolume + delta));
+                v.volume = nextVol;
+                v.muted = nextVol === 0;
+                state.prefs.volume = nextVol;
+                state.prefs.muted = v.muted;
+                savePrefs();
+                updateVolumeUi();
+                const pct = Math.round(nextVol * 100);
+                showGestureHud(`صدا ${LOGIC ? LOGIC.toPersianDigits(pct) : pct}٪`, nextVol);
+            }
+        }, { passive: true });
+        shell.addEventListener('touchend', () => { touchState = null; }, { passive: true });
         el['resume-yes'].addEventListener('click', () => {
             if (state.resumePromptTarget != null) {
                 el.video.currentTime = state.resumePromptTarget;
@@ -1350,7 +1873,19 @@
             if (/input|textarea|select/i.test(document.activeElement?.tagName)) return;
             if (e.key === 'Escape') {
                 closeAllPopovers();
+                closeDrawer();
                 el['shortcuts-modal'].hidden = true;
+                return;
+            }
+            if (/^[0-9]$/.test(e.key) && Number.isFinite(v.duration) && v.duration > 0) {
+                const digit = Number(e.key);
+                const target = LOGIC ? LOGIC.calculatePercentJumpTarget(digit, v.duration) : (v.duration * digit) / 10;
+                if (target != null) {
+                    v.currentTime = target;
+                    updateTimeUi();
+                    renderActiveSubtitleCues();
+                    showToast(`پرش به ${digit * 10}٪ (${formatTime(target)})`);
+                }
                 return;
             }
             switch (e.key.toLowerCase()) {
@@ -1422,6 +1957,15 @@
                     if (idx > 0) setPlaybackRate(SPEEDS[idx - 1]);
                     break;
                 }
+                case 'l':
+                    addCurrentBookmark();
+                    break;
+                case 'i':
+                    toggleDrawer('info');
+                    break;
+                case 'e':
+                    if (state.mode === 'tv') toggleDrawer('episodes');
+                    break;
                 case '?':
                     el['shortcuts-modal'].hidden = !el['shortcuts-modal'].hidden;
                     break;

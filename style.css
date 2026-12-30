@@ -570,9 +570,29 @@ a { text-decoration: none; }
 @media (min-width: 768px) { .mj-block { padding: 1.25rem; } }
 
 .mj-head {
-    display: flex; flex-wrap: wrap; align-items: baseline;
-    justify-content: space-between; gap: .5rem; margin-bottom: .85rem;
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: .65rem; margin-bottom: .9rem;
 }
+.mj-head-right {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem;
+}
+.mj-watch-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    flex: 0 0 auto !important;
+    padding: .5rem 1.05rem;
+    border-radius: .75rem;
+    border: 0 !important;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2)) !important;
+    color: #020617 !important;
+    font-size: .86rem; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(245,158,11,.24);
+    transition: transform .15s ease, filter .15s ease;
+}
+.mj-watch-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+.mj-watch-cta svg { width: 1rem; height: 1rem; }
 .mj-title { font-size: 1rem; font-weight: 800; color: var(--text); letter-spacing: 0; }
 .mj-note { font-size: .78rem; color: var(--text-muted); }
 

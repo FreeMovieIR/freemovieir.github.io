@@ -485,7 +485,34 @@ async function updateDownloadLinks(imdbId, year, title, titleEnglish) {
         </div>
     `;
 
-    downloadLinksContainer.innerHTML = `<div class="dl-stack">${directLinksHtml}${serversSectionHtml}${actionsHtml}</div>`;
+    const isBandersnatchMovie = String(movieId || '') === '569547'
+        || String(imdbId || '').toLowerCase() === 'tt9495224';
+    const bandersnatchPrimaryUrl = directLinks?.[0]?.url || '';
+    const bandersnatchHref = window.DirectLinks?.buildBandersnatchUrl
+        ? window.DirectLinks.buildBandersnatchUrl(bandersnatchPrimaryUrl)
+        : (bandersnatchPrimaryUrl
+            ? `https://freemovieir.github.io/BandersnatchInteractive/?src=${encodeURIComponent(bandersnatchPrimaryUrl)}`
+            : 'https://freemovieir.github.io/BandersnatchInteractive/');
+    const bandersnatchSectionHtml = isBandersnatchMovie ? `
+        <div class="mj-block mj-bandersnatch-block">
+            <div class="mj-head">
+                <div class="mj-head-right">
+                    <h3 class="mj-title">پلیر پخش آنلاین تعاملی (Bandersnatch)</h3>
+                    <span class="mj-note">مخصوص همین فیلم · با انتخاب مسیر و زیرنویس فارسی</span>
+                </div>
+                <a class="mj-play mj-watch-cta" href="${bandersnatchHref}" target="_blank" rel="noopener noreferrer"
+                   aria-label="باز کردن پلیر تعاملی Bandersnatch">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                        <path d="M8 5.14v14l11-7-11-7Z" />
+                    </svg>
+                    <span>شروع پخش تعاملی</span>
+                </a>
+            </div>
+            <p class="mj-expiry">می‌توانید فیلم را مستقیم در پلیر تعاملی اجرا کنید یا پس از دانلود نسخه کامل (5:12:14) آن را داخل پلیر بیندازید.</p>
+        </div>
+    ` : '';
+
+    downloadLinksContainer.innerHTML = `<div class="dl-stack">${bandersnatchSectionHtml}${directLinksHtml}${serversSectionHtml}${actionsHtml}</div>`;
     console.log("Download links rendered (direct + AlmasMovie servers).");
 }
 

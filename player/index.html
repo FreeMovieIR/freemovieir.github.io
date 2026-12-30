@@ -48,10 +48,16 @@
                     <span>فونت زیرنویس: وزیرمتن · برندسازی: فیری مووی</span>
                 </div>
             </div>
-            <a href="/" id="back-link" class="fm-back-link" hidden>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                <span>بازگشت به صفحه اثر</span>
-            </a>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <a href="https://freemovieir.github.io/BandersnatchInteractive/" id="bandersnatch-link" class="fm-back-link" target="_blank" rel="noopener noreferrer" hidden>
+                    <i class="fas fa-code-branch" aria-hidden="true"></i>
+                    <span>پخش تعاملی Bandersnatch</span>
+                </a>
+                <a href="/" id="back-link" class="fm-back-link" hidden>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    <span>بازگشت به صفحه اثر</span>
+                </a>
+            </div>
         </div>
 
         <div class="fm-layout" id="player-layout">
@@ -60,14 +66,44 @@
                 <section class="fm-player-shell controls-visible" id="player-shell" tabindex="0" aria-label="پخش‌کننده ویدیو فیری مووی">
                     <video id="video" class="fm-video" playsinline preload="metadata" crossorigin="anonymous"></video>
 
+                    <!-- Mobile Brightness Dim Overlay (left-side vertical swipe) -->
+                    <div id="brightness-overlay" class="fm-brightness-overlay" aria-hidden="true"></div>
+
+                    <!-- Gesture HUD (Brightness / Volume / Seek) -->
+                    <div id="gesture-hud" class="fm-gesture-hud" hidden aria-live="polite">
+                        <span id="gesture-hud-label"></span>
+                        <div class="fm-gesture-hud-bar" id="gesture-hud-bar">
+                            <div class="fm-gesture-hud-fill" id="gesture-hud-fill"></div>
+                        </div>
+                    </div>
+
                     <!-- Sanitized Vazirmatn Subtitle Overlay -->
                     <div id="subtitle-layer" class="fm-subtitle-layer" aria-live="polite"></div>
 
                     <!-- Top Bar -->
                     <div class="fm-top-bar">
                         <div class="fm-top-title" id="top-title">فیری مووی</div>
-                        <span class="fm-top-chip" id="top-chip" hidden>HD</span>
+                        <div class="fm-top-chips">
+                            <span class="fm-top-chip" id="sleep-chip" hidden><i class="fas fa-moon"></i> <span id="sleep-chip-text"></span></span>
+                            <span class="fm-top-chip" id="finish-chip" hidden></span>
+                            <span class="fm-top-chip" id="top-chip" hidden>HD</span>
+                        </div>
                     </div>
+
+                    <!-- Skip Intro Pill (TV Series) -->
+                    <button type="button" class="fm-skip-intro" id="btn-skip-intro" hidden>
+                        <i class="fas fa-forward"></i>
+                        <span>رد کردن تیتراژ</span>
+                    </button>
+
+                    <!-- Android-style In-Player Side Drawer (works in Fullscreen!) -->
+                    <aside class="fm-drawer" id="player-drawer" hidden aria-label="پنل کنترل پیشرفته پلیر">
+                        <div class="fm-drawer-head">
+                            <h3 id="drawer-title">تنظیمات</h3>
+                            <button type="button" class="fm-mini-btn" id="drawer-close" aria-label="بستن پنل">بستن</button>
+                        </div>
+                        <div class="fm-drawer-body" id="drawer-body"></div>
+                    </aside>
 
                     <!-- Toast & Seek Indicators -->
                     <div class="fm-toast" id="toast" role="status"></div>
@@ -93,6 +129,9 @@
                             <div class="fm-error-actions">
                                 <button type="button" class="fm-btn fm-btn-primary" id="error-retry">
                                     <i class="fas fa-rotate-right"></i> تلاش مجدد
+                                </button>
+                                <button type="button" class="fm-btn" id="error-switch-quality" hidden>
+                                    <i class="fas fa-sliders"></i> تغییر کیفیت
                                 </button>
                                 <a href="#" id="error-download" class="fm-btn" target="_blank" rel="nofollow noopener noreferrer" hidden>
                                     <i class="fas fa-download"></i> دانلود مستقیم
@@ -156,7 +195,7 @@
                                     </button>
                                     <input type="range" id="volume-slider" class="fm-volume-slider" min="0" max="1" step="0.05" value="1" aria-label="میزان صدا">
                                 </div>
-                                <span class="fm-time" id="time-display">00:00 / 00:00</span>
+                                <span class="fm-time" id="time-display" title="برای نمایش زمان باقی‌مانده کلیک کنید" role="button" tabindex="0">00:00 / 00:00</span>
                             </div>
 
                             <!-- Right group (menus & fullscreen) -->
@@ -226,6 +265,20 @@
                                     </div>
                                 </div>
 
+                                <!-- Android-style Quick Drawer Triggers -->
+                                <button type="button" class="fm-ctrl-btn" id="btn-drawer-episodes" aria-label="لیست قسمت‌ها" title="قسمت‌ها (E)" hidden>
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-drawer-bookmarks" aria-label="نشانک‌ها" title="نشانک‌ها (L)">
+                                    <i class="fas fa-bookmark"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-drawer-sleep" aria-label="تایمر خواب" title="تایمر خواب">
+                                    <i class="fas fa-moon"></i>
+                                </button>
+                                <button type="button" class="fm-ctrl-btn" id="btn-drawer-info" aria-label="اطلاعات فنی پخش" title="اطلاعات فنی (I)">
+                                    <i class="fas fa-circle-info"></i>
+                                </button>
+
                                 <!-- Settings Menu -->
                                 <div class="fm-menu-anchor">
                                     <button type="button" class="fm-ctrl-btn" id="btn-settings" aria-label="تنظیمات پخش" title="تنظیمات پخش">
@@ -236,6 +289,8 @@
                                         <div id="speed-list"></div>
                                         <div class="fm-popover-title" style="margin-top:8px;">نسبت تصویر</div>
                                         <div id="fit-list"></div>
+                                        <div class="fm-popover-title" style="margin-top:8px;">تقویت صدا</div>
+                                        <div id="boost-list" class="fm-chip-row"></div>
                                         <label class="fm-toggle-label" style="margin-top:6px;">
                                             <span>پخش خودکار قسمت بعد</span>
                                             <input type="checkbox" id="autonext-check" checked>
@@ -317,6 +372,10 @@
                 <div class="fm-shortcut-row"><span>تصویر در تصویر</span><kbd>P</kbd></div>
                 <div class="fm-shortcut-row"><span>سرعت پخش</span><kbd>[ / ]</kbd></div>
                 <div class="fm-shortcut-row"><span>زمان زیرنویس</span><kbd>Shift + ←/→</kbd></div>
+                <div class="fm-shortcut-row"><span>پرش درصدی (۰٪ تا ۹۰٪)</span><kbd>0 – 9</kbd></div>
+                <div class="fm-shortcut-row"><span>افزودن نشانک</span><kbd>L</kbd></div>
+                <div class="fm-shortcut-row"><span>اطلاعات فنی</span><kbd>I</kbd></div>
+                <div class="fm-shortcut-row"><span>لیست قسمت‌ها</span><kbd>E</kbd></div>
             </div>
         </div>
     </div>
@@ -324,6 +383,7 @@
     <script src="/js/apiClient.js"></script>
     <script src="/js/direct-links.js"></script>
     <script src="/js/subtitle-utils.js"></script>
+    <script src="/player/player-logic.js"></script>
     <script src="/player/player.js"></script>
 </body>
 </html>
