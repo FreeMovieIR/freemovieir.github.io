@@ -1264,3 +1264,129 @@ a { text-decoration: none; }
     color: var(--text-muted);
     font-size: .9rem;
 }
+
+/* ===== Stitch Unified Design System (v2 Polish) ===== */
+body.dark {
+    --header-bg: rgba(2, 6, 23, 0.92);
+    --fm-hairline: rgba(255, 255, 255, 0.10);
+    --fm-on-accent: #020617;
+    --fm-success: #34d399;
+    font-variant-numeric: tabular-nums;
+}
+
+body.dark .site-header {
+    background: rgba(2, 6, 23, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.fm-header-cta {
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    margin-inline-start: 4px;
+    border-radius: 10px;
+    background: #f59e0b;
+    color: #020617;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+.fm-header-cta:hover {
+    background: #fbbf24;
+    transform: translateY(-1px);
+}
+
+.fm-stitch-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background:
+        radial-gradient(ellipse 65% 85% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 62%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(2, 6, 23, 0.98) 100%);
+}
+body:not(.dark) .fm-stitch-hero {
+    background:
+        radial-gradient(ellipse 65% 85% at 50% 0%, rgba(245, 158, 11, 0.14), transparent 62%),
+        linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border-bottom-color: var(--border);
+}
+
+.fm-hero-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.fm-q-badge {
+    background: #f59e0b;
+    color: #020617;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+}
+.fm-pill-badge {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+body:not(.dark) .fm-pill-badge {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+body.dark .hero-btn-primary {
+    background: #f59e0b;
+    color: #020617;
+    font-weight: 800;
+    border-radius: 11px;
+    box-shadow: none;
+}
+body.dark .hero-btn-primary:hover {
+    background: #fbbf24;
+}
+body.dark .hero-btn-ghost {
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    border-radius: 11px;
+}
+body.dark .hero-btn-ghost:hover {
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #fbbf24;
+}
+
+body.dark .movie-card,
+body.dark .card {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+body.dark .movie-card:hover,
+body.dark .card:hover {
+    border-color: #f59e0b;
+    transform: translateY(-2px);
+}
+
+body.dark .dl-filter-btn.is-active {
+    background: #f59e0b;
+    color: #020617;
+    border-color: #f59e0b;
+}
+body.dark .dl-coverflow-dot.is-active {
+    background: #f59e0b;
+}
+
