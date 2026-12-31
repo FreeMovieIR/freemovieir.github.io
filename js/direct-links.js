@@ -405,7 +405,10 @@
                 tmdbId: context.tmdbId,
                 imdbId: context.imdbId
             });
-            return linkChip(item, reportUrl, what, { playerUrl, ctxId });
+            const sideRowTitle = context.title
+                ? [context.title, context.year ? `(${context.year})` : ''].filter(Boolean).join(' ')
+                : '';
+            return linkChip(item, reportUrl, what, { playerUrl, ctxId, title: sideRowTitle });
         }).join('');
 
         const primaryUrl = buildPlayerUrl({
