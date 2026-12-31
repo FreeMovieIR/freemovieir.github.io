@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>تماشای گروهی با SideRow - معرفی و دانلود آخرین نسخه</title>
+    <meta name="description" content="معرفی و دانلود نرم‌افزار رایگان و متن‌باز SideRow برای تماشای گروهی و هم‌زمان فیلم و سریال در ویندوز، مک و لینوکس بدون نیاز به حساب کاربری یا اشتراک‌گذاری صفحه.">
+    <meta name="keywords" content="SideRow, تماشای گروهی فیلم, Watch Together, پخش همزمان فیلم, دانلود SideRow, فیری مووی">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="تیم فیری مووی">
+    <link rel="canonical" href="https://freemovieir.github.io/siderow/">
+    <meta property="og:title" content="SideRow - تماشای گروهی فیلم و سریال بدون افت کیفیت">
+    <meta property="og:description" content="فیلم را روی کامپیوتر خودتان پخش کنید و با کد ۱۲ کاراکتری، هم‌زمان و بدون حساب کاربری با دوستانتان ببینید.">
+    <meta property="og:image" content="https://freemovieir.github.io/images/siderow-icon.png">
+    <meta property="og:url" content="https://freemovieir.github.io/siderow/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SideRow - تماشای گروهی فیلم و سریال">
+    <meta name="twitter:description" content="دانلود SideRow برای ویندوز، مک (Apple Silicon) و لینوکس + اتصال مستقیم از فیری مووی.">
+    <meta name="twitter:image" content="https://freemovieir.github.io/images/siderow-icon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/fav/favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="/fav/site.webmanifest">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SideRow",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "1.1.0",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://opensource.org/licenses/MIT",
+      "downloadUrl": "https://github.com/efella/SideRow/releases/latest",
+      "codeRepository": "https://github.com/efella/SideRow"
+    }
+    </script>
+    <script src="/analytics.js" defer></script>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="7978c39a-bec9-49d3-976a-8362dc9dfea2"></script>
+    <style>
+        .sr-hero {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(820px 380px at 85% 0%, rgba(229, 154, 56, 0.22), transparent 60%),
+                radial-gradient(700px 360px at 10% 10%, rgba(37, 99, 235, 0.14), transparent 60%),
+                linear-gradient(180deg, var(--bg-soft), var(--bg));
+            border-bottom: 1px solid var(--border);
+        }
+        .sr-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .sr-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        }
+        .sr-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+        body:not(.dark) .sr-badge {
+            background: rgba(245, 158, 11, 0.12);
+            color: #b45309;
+            border-color: rgba(217, 119, 6, 0.3);
+        }
+        .sr-dl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.7rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.86rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .sr-dl-row:hover {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .sr-feature-icon {
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 0.85rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+        }
+        body:not(.dark) .sr-feature-icon {
+            color: #b45309;
+        }
+        .sr-step-num {
+            width: 1.75rem;
+            height: 1.75rem;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+        body:not(.dark) .sr-step-num {
+            color: #b45309;
+        }
+        .sr-muted {
+            color: var(--muted);
+        }
+        .sr-code {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: #0b1120;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 0.7rem;
+            padding: 0.6rem 0.85rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: #fde68a;
+        }
+        body:not(.dark) .sr-code {
+            background: #1e293b;
+            color: #fcd34d;
+        }
+        .sr-copy-btn {
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.6rem;
+            font-family: Vazirmatn, sans-serif;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+        .sr-copy-btn:hover {
+            background: rgba(245, 158, 11, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header id="site-header" class="site-header"></header>
+
+    <main class="flex-grow">
+        <!-- Hero -->
+        <section class="sr-hero py-14 sm:py-16">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <img src="/images/siderow-icon.png" alt="آیکون SideRow" class="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-2xl shadow-2xl mb-5 border border-amber-500/30">
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <span class="sr-badge">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            تماشای گروهی تا ۱۶ نفر
+                        </span>
+                        <span class="sr-badge">
+                            <i class="fas fa-tag" aria-hidden="true"></i>
+                            <span id="sr-version-badge" dir="ltr">v1.1.0</span>
+                        </span>
+                        <span class="sr-badge">
+                            <i class="fas fa-lock-open" aria-hidden="true"></i>
+                            رایگان · متن‌باز · بدون حساب کاربری
+                        </span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
+                        پخش گروهی فیلم با <span class="text-amber-400" dir="ltr">SideRow</span>
+                    </h1>
+                    <p class="text-base sm:text-lg sr-muted max-w-2xl mx-auto leading-relaxed mb-7">
+                        فیلم را مستقیم روی کامپیوتر خودتان پخش کنید و با یک کد ۱۲ کاراکتری، فریم‌به‌فریم با دوستانتان هم‌زمان ببینید. بدون اشتراک‌گذاری صفحه، بدون افت کیفیت و بدون نیاز به ثبت‌نام.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="#downloads" class="hero-btn hero-btn-primary">
+                            <i class="fas fa-download" aria-hidden="true"></i>
+                            دانلود SideRow
+                        </a>
+                        <a href="https://github.com/efella/SideRow" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn-ghost">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                            صفحه گیت‌هاب
+                        </a>
+                        <a href="https://siderow.efella.dev" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn-ghost">
+                            <i class="fas fa-globe" aria-hidden="true"></i>
+                            وب‌سایت رسمی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download Section -->
+        <section id="downloads" class="container mx-auto px-4 py-12">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">دانلود SideRow</h2>
+                <p class="text-sm sr-muted">نسخه رسمی <strong dir="ltr">1.1.0</strong> برای ویندوز، مک (Apple Silicon) و لینوکس</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Windows -->
+                <article class="sr-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="sr-feature-icon mb-0"><i class="fab fa-windows" aria-hidden="true"></i></div>
+                        <div>
+                            <h3 class="text-lg font-bold">ویندوز (64-bit)</h3>
+                            <span class="text-xs sr-muted">Windows 10 / 11</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 flex-grow">
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/releases/download/v1.1.0/SideRow-1.1.0-win-x64-Setup.exe" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">فایل نصب (Setup.exe)</span>
+                            <i class="fas fa-download text-amber-400" aria-hidden="true"></i>
+                        </a>
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/releases/download/v1.1.0/SideRow-1.1.0-win-x64.zip" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">نسخه پرتابل (ZIP)</span>
+                            <i class="fas fa-file-zipper text-amber-400" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <p class="text-xs sr-muted mt-4 leading-relaxed">
+                        اگر ویندوز هشدار SmartScreen داد، روی <strong>More info</strong> و سپس <strong>Run anyway</strong> کلیک کنید.
+                    </p>
+                </article>
+
+                <!-- macOS -->
+                <article class="sr-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="sr-feature-icon mb-0"><i class="fab fa-apple" aria-hidden="true"></i></div>
+                        <div>
+                            <h3 class="text-lg font-bold">مک (Apple Silicon)</h3>
+                            <span class="text-xs sr-muted">M1 به بعد (macOS arm64)</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 flex-grow">
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/releases/download/v1.1.0/SideRow-1.1.0-macos-arm64.dmg" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">فایل نصب (DMG)</span>
+                            <i class="fas fa-download text-amber-400" aria-hidden="true"></i>
+                        </a>
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/releases/download/v1.1.0/SideRow-1.1.0-macos-arm64.zip" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">آرشیو (ZIP)</span>
+                            <i class="fas fa-file-zipper text-amber-400" aria-hidden="true"></i>
+                        </a>
+                        <div class="sr-code" dir="ltr">
+                            <span class="truncate">brew install --cask efella/tap/siderow</span>
+                            <button type="button" class="sr-copy-btn" data-copy="brew install --cask efella/tap/siderow">کپی</button>
+                        </div>
+                    </div>
+                    <p class="text-xs sr-muted mt-4 leading-relaxed">
+                        مک‌های اینتل پشتیبانی نمی‌شوند. در اجرای اول از <strong>System Settings → Privacy &amp; Security</strong> گزینه <strong>Open Anyway</strong> را بزنید.
+                    </p>
+                </article>
+
+                <!-- Linux -->
+                <article class="sr-card flex flex-col">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="sr-feature-icon mb-0"><i class="fab fa-linux" aria-hidden="true"></i></div>
+                        <div>
+                            <h3 class="text-lg font-bold">لینوکس (64-bit)</h3>
+                            <span class="text-xs sr-muted">AppImage (x86_64)</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 flex-grow">
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/releases/download/v1.1.0/SideRow-1.1.0-linux-x64.AppImage" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">پکیج AppImage</span>
+                            <i class="fas fa-download text-amber-400" aria-hidden="true"></i>
+                        </a>
+                        <a class="sr-dl-row" href="https://github.com/efella/SideRow/wiki/Installation-and-Updates" target="_blank" rel="noopener noreferrer">
+                            <span class="font-semibold">راهنمای نصب لینوکس</span>
+                            <i class="fas fa-book-open text-amber-400" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <p class="text-xs sr-muted mt-4 leading-relaxed">
+                        پیش از اجرا، بسته <strong>VLC</strong> را روی سیستم خود نصب کنید.
+                    </p>
+                </article>
+            </div>
+
+            <div class="text-center mt-6">
+                <a href="https://github.com/efella/SideRow/releases/latest" target="_blank" rel="noopener noreferrer" class="text-sm text-amber-400 hover:underline font-semibold">
+                    مشاهده آخرین ریلیز و تغییرات در گیت‌هاب
+                    <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- How it works with FreeMovie -->
+        <section class="container mx-auto px-4 pb-12">
+            <div class="sr-card max-w-4xl mx-auto">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-extrabold mb-2">چطور فیلم‌های فیری مووی را گروهی ببینیم؟</h2>
+                    <p class="text-sm sr-muted">هم از داخل صفحه فیلم/سریال و هم از پلیر آنلاین فیری مووی</p>
+                </div>
+                <ol class="space-y-4 text-sm leading-relaxed">
+                    <li class="flex items-start gap-3">
+                        <span class="sr-step-num">۱</span>
+                        <div>
+                            <strong class="block mb-0.5">SideRow را نصب کنید</strong>
+                            <span class="sr-muted">نسخه مناسب سیستم‌عامل خود را از بخش بالا دانلود و یک بار اجرا کنید تا لینک‌های <code dir="ltr">siderow://</code> روی سیستم ثبت شوند.</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="sr-step-num">۲</span>
+                        <div>
+                            <strong class="block mb-0.5">دکمه «تماشای گروهی در SideRow» را بزنید</strong>
+                            <span class="sr-muted">در کارت‌های لینک فیلم و سریال یا در نوار بالای پلیر آنلاین فیری مووی، روی آیکون گروه (SideRow) کلیک کنید تا فیلم مستقیم داخل SideRow باز شود.</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="sr-step-num">۳</span>
+                        <div>
+                            <strong class="block mb-0.5">اتاق بسازید و کد ۱۲ کاراکتری را بفرستید</strong>
+                            <span class="sr-muted">در پنل <strong>Watch Together</strong> گزینه <strong>Create room</strong> را بزنید و کد را برای دوستانتان بفرستید تا همگی با یک کیفیت، هم‌زمان و همراه با چت و زیرنویس اختصاصی تماشا کنید.</span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="container mx-auto px-4 pb-14">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">ویژگی‌های کلیدی SideRow</h2>
+                <p class="text-sm sr-muted">طراحی‌شده برای تماشای گروهی راحت، سریع و باکیفیت</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-film" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">پخش با کیفیت اصلی</h3>
+                    <p class="text-sm sr-muted leading-relaxed">هیچ اسکرین‌شیر یا افت کیفیتی در کار نیست؛ هر نفر ویدیوی اصلی را با LibVLC روی دستگاه خودش پخش می‌کند.</p>
+                </article>
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-closed-captioning" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">زیرنویس دوزبانه و مستقل</h3>
+                    <p class="text-sm sr-muted leading-relaxed">صدا، زبان و زیرنویس هر نفر کاملاً اختصاصی است و می‌توانید هم‌زمان دو فایل زیرنویس نمایش دهید.</p>
+                </article>
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">ارسال مستقیم فایل داخل اتاق</h3>
+                    <p class="text-sm sr-muted leading-relaxed">اگر یکی از دوستانتان فایل را ندارد، می‌توانید فیلم یا فصل را مستقیم از داخل اتاق و با قابلیت <strong>Early Start</strong> برایش بفرستید.</p>
+                </article>
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-comments" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">چت، ری‌اکشن و Ready Check</h3>
+                    <p class="text-sm sr-muted leading-relaxed">هم‌زمان با پخش، چت متنی، واکنش سریع و بررسی آمادگی همه اعضا برای شروع فیلم در دسترس است.</p>
+                </article>
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-sliders" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">هماهنگی هوشمند فریم</h3>
+                    <p class="text-sm sr-muted leading-relaxed">پخش، توقف، جابه‌جایی و سرعت همگام است و اگر کسی کمی عقب بماند، SideRow سرعت را به‌صورت نرم تنظیم می‌کند.</p>
+                </article>
+                <article class="sr-card">
+                    <div class="sr-feature-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+                    <h3 class="text-lg font-bold mb-2">حریم خصوصی و متن‌باز</h3>
+                    <p class="text-sm sr-muted leading-relaxed">بدون حساب کاربری، بدون تبلیغات و با مجوز MIT. اتاق‌ها به‌صورت رمزنگاری‌شده روی Iroh QUIC برقرار می‌شوند.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Final note -->
+        <section class="container mx-auto px-4 pb-14">
+            <div class="sr-card max-w-4xl mx-auto text-center py-8 px-6">
+                <h2 class="text-xl sm:text-2xl font-extrabold mb-2">ترجیح می‌دهید داخل مرورگر گروهی ببینید؟</h2>
+                <p class="text-sm sr-muted max-w-xl mx-auto mb-5">
+                    اگر نرم‌افزار دسکتاپ نمی‌خواهید نصب کنید، بخش «تماشای دونفره» تحت وب فیری مووی همیشه در دسترس است.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <a href="/watch-party/" class="hero-btn hero-btn-primary">
+                        <i class="fas fa-users-viewfinder" aria-hidden="true"></i>
+                        تماشای دونفره تحت وب
+                    </a>
+                    <a href="/dl/" class="hero-btn hero-btn-ghost">
+                        <i class="fas fa-box-open" aria-hidden="true"></i>
+                        همه دانلودهای فیری مووی
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer mt-auto"></footer>
+
+    <script src="/js/layout.js" defer></script>
+    <script>
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-copy]');
+            if (!btn) return;
+            var text = btn.getAttribute('data-copy') || '';
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(text).then(function () {
+                var prev = btn.textContent;
+                btn.textContent = 'کپی شد!';
+                setTimeout(function () { btn.textContent = prev; }, 1600);
+            }).catch(function () {});
+        });
+    </script>
+</body>
+</html>

@@ -259,6 +259,8 @@ test('BandersnatchInteractive is only attached to movie 569547 / tt9495224', () 
   assert.match(bandersnatchHtml, /https:\/\/freemovieir\.github\.io\/BandersnatchInteractive\/\?src=https%3A%2F%2Fcdn\.example\.com%2Fbandersnatch\.mp4/);
   assert.match(bandersnatchHtml, /پخش تعاملی/);
   assert.doesNotMatch(otherMovieHtml, /BandersnatchInteractive/);
+  assert.match(bandersnatchHtml, /siderow:\/\/play\?url=https%3A%2F%2Fcdn\.example\.com%2Fbandersnatch\.mp4&amp;title=Black\+Mirror%3A\+Bandersnatch\+%282018%29/);
+  assert.match(otherMovieHtml, /siderow:\/\/play\?url=https%3A%2F%2Fcdn\.example\.com%2Fbandersnatch\.mp4&amp;title=Some\+Other\+Movie\+%282024%29/);
 
   assert.match(movieJs, /String\(movieId \|\| ''\) === '569547'/);
   assert.match(movieJs, /mj-bandersnatch-block/);
