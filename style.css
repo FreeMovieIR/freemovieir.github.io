@@ -41,6 +41,73 @@ body {
     transition: background-color 0.3s, color 0.3s;
 }
 
+body.dark {
+    background-image: radial-gradient(ellipse 75% 40% at 50% 0%, rgba(245, 158, 11, 0.08), transparent 60%);
+    background-repeat: no-repeat;
+}
+
+/* ===== نوار اکوسیستم یکپارچه Stitch ===== */
+.fm-eco-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(12px);
+}
+body:not(.dark) .fm-eco-strip {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: var(--border);
+}
+.fm-eco-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.fm-eco-copy strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text);
+}
+.fm-eco-copy span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+.fm-eco-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fm-eco-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+.fm-eco-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+.fm-eco-btn.is-accent {
+    border-color: rgba(245, 158, 11, 0.50);
+    color: var(--accent-2);
+    background: rgba(245, 158, 11, 0.10);
+}
+body:not(.dark) .fm-eco-btn.is-accent {
+    color: #b45309;
+}
+
 a { text-decoration: none; }
 
 /* ===== نوار پیشرفت بالای صفحه ===== */
