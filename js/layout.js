@@ -135,6 +135,8 @@
                     <span class="text-slate-600">|</span>
                     <a href="/pulse/" class="footer-link">دانلود منیجر Pulse</a>
                     <span class="text-slate-600">|</span>
+                    <a href="/siderow/" class="footer-link">تماشای گروهی SideRow</a>
+                    <span class="text-slate-600">|</span>
                     <a href="/developer/" class="footer-link">توسعه‌دهندگان</a>
                     <span class="text-slate-600">|</span>
                     <a href="/about-freemovie/" class="footer-link">درباره فیری مووی</a>

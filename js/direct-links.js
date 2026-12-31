@@ -249,6 +249,33 @@
         });
     }
 
+    function buildSideRowUrl(rawUrl, title = '') {
+        const cleanUrl = safeUrl(rawUrl);
+        if (!cleanUrl) return '';
+        const params = new URLSearchParams();
+        params.set('url', cleanUrl);
+        const cleanTitle = String(title || '').trim();
+        if (cleanTitle) params.set('title', cleanTitle);
+        return `siderow://play?${params.toString()}`;
+    }
+
+    function siderowButton({ url, title, what }) {
+        const href = buildSideRowUrl(url, title);
+        if (!href) return '';
+        return `
+            <a class="mj-play mj-siderow" href="${esc(href)}"
+               aria-label="تماشای گروهی ${esc(what)} در SideRow" title="تماشای گروهی در SideRow">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </a>`;
+    }
+
     function playButton({ playerUrl, ctxId, url, seasonIndex, episodeIndex, what }) {
         const extraAttrs = [
             ctxId ? `data-fm-ctx="${esc(ctxId)}"` : '',
@@ -272,6 +299,7 @@
         const badge = quality || '';
         const name = hint || (badge ? '' : (label || 'دانلود'));
         const playHtml = playMeta ? playButton({ ...playMeta, url, what }) : '';
+        const sideRowHtml = playMeta ? siderowButton({ url, title: playMeta.title || what, what }) : '';
         return `
             <div class="mj-link">
                 <a class="mj-dl" href="${esc(url)}" rel="nofollow noopener noreferrer" target="_blank">
@@ -289,6 +317,7 @@
                     </span>
                 </a>
                 ${playHtml}
+                ${sideRowHtml}
                 ${reportButton(reportUrl, what)}
             </div>`;
     }
@@ -453,7 +482,7 @@
                     { quality: '', hint: '', label, url: ep.url, size: ep.size },
                     reportUrl,
                     label,
-                    { playerUrl, ctxId, seasonIndex: sIdx, episodeIndex: eIdx }
+                    { playerUrl, ctxId, seasonIndex: sIdx, episodeIndex: eIdx, title: [context.title, season.name, label].filter(Boolean).join(' - ') }
                 );
             }).join('');
 

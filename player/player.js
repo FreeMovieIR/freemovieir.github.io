@@ -97,7 +97,7 @@
             'sub-color', 'sub-bold', 'sub-file-input', 'sub-status', 'sub-clear',
             'btn-quality', 'quality-label', 'quality-popover', 'quality-list',
             'btn-settings', 'settings-popover', 'speed-list', 'fit-list', 'boost-list', 'autonext-check',
-            'btn-pip', 'btn-fullscreen', 'btn-shortcuts', 'btn-watch-party',
+            'btn-pip', 'btn-fullscreen', 'btn-shortcuts', 'btn-watch-party', 'btn-siderow',
             'episodes-sidebar', 'season-select', 'episode-list', 'ep-count-badge',
             'quality-card', 'quality-pills',
             'input-video-url', 'input-sub-url', 'btn-load-manual', 'btn-load-sub-url',
@@ -1854,6 +1854,21 @@
             }));
             window.location.href = '/watch-party/';
         });
+
+        // SideRow desktop watch-together handoff
+        if (el['btn-siderow']) {
+            el['btn-siderow'].addEventListener('click', () => {
+                if (!state.currentUrl) {
+                    showToast('ابتدا یک لینک ویدیو بارگذاری کنید');
+                    return;
+                }
+                const params = new URLSearchParams();
+                params.set('url', state.currentUrl);
+                if (state.title) params.set('title', state.title);
+                window.location.href = `siderow://play?${params.toString()}`;
+                showToast('در حال باز کردن در SideRow…');
+            });
+        }
 
         // Shortcuts modal
         el['btn-shortcuts'].addEventListener('click', () => { el['shortcuts-modal'].hidden = false; });
